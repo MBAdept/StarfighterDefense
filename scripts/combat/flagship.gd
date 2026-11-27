@@ -18,7 +18,8 @@ var weak_light: OmniLight3D
 var weak_glow: MeshInstance3D
 var _local_aabb := AABB()
 var retreat_timer := 0.0
-var _retreat_armed := false   ## Rückzug nach Vernichtung des Schwadrons angesetzt
+var _retreat_armed := false   ## Rückzug angesetzt (nach dem ersten Schuss)
+var shots_fired := 0          ## [Vorgabe 0.14.5] erst nach dem ersten Schuss darf es fliehen
 var brightness := 0.0
 
 
@@ -26,10 +27,10 @@ func _ready() -> void:
 	kind = Kind.FLAGSHIP
 	hud_color = UITheme.PINK
 	display_name = "FLAGGSCHIFF"
-	model = Assets.model("flagship")
+	model = Assets.model("ix_flagship" if ixmora else "flagship")   # [0.14.5] Ixmora: Sichel-Halo
 	add_child(model)
-	Assets.tint(model, "Accent", Color(0.55, 0.25, 1.0), 2.0)
-	spawn_engine_glows(["Engine"], Color(0.7, 0.4, 1.0), 8.0)
+	Assets.tint(model, "Accent", Color(0.38, 0.48, 1.0) if ixmora else Color(0.55, 0.25, 1.0), 2.0)
+	spawn_engine_glows(["Engine"], Color(0.55, 0.65, 1.0) if ixmora else Color(0.7, 0.4, 1.0), 8.0)
 	weak_node = Assets.find_node_named(model, "WeakPoint")
 	if weak_node:
 		weak_mats = Assets.materials_with_prefix(weak_node, "WeakPoint")
@@ -129,8 +130,10 @@ func _process(delta: float) -> void:
 				_enter(St.COOLDOWN)
 		St.COOLDOWN:
 			_set_brightness(0.0)
-			# [FREI] nach dem Schwadronsieg kein neuer Ladezyklus mehr – es wartet nur auf den Rückzug
-			if st_time > Config.flagship_cooldown and not _retreat_armed:
+			# [Vorgabe 0.14.5] vor dem ersten Schuss nur kurze Wartezeit; nach dem Schuss kein neuer Ladezyklus mehr –
+			# es wartet nur auf den Rückzug
+			var cd := Config.flagship_first_cooldown if shots_fired == 0 else Config.flagship_cooldown
+			if st_time > cd and not _retreat_armed:
 				_enter(St.CHARGING)
 				_ensure_charge_sound(1.0)
 		St.CHARGING:
@@ -148,12 +151,10 @@ func _process(delta: float) -> void:
 			# [Vorgabe 0.14.4] ab Normal kein eigenes Tonsignal fürs Fenster (Tonhöhe bleibt oben, ohne Vibrato)
 			Audio.loop_set("flagship_charge", (1.55 + 0.05 * sin(t * 20.0)) if Config.combat_intel else 1.5)
 			if st_time >= Config.flagship_vulnerable_time:
-				if _retreat_armed:
-					# [FREI] kein Abschiedsschuss nach dem Schwadronsieg: das Fenster war die letzte Chance
-					_retreat()
-					return
 				_fire()
 				_enter(St.COOLDOWN)
+				# [Vorgabe 0.14.5] nach dem ersten Schuss: Rückzug in flagship_retreat_delay Sekunden
+				start_retreat_timer()
 		St.RETREAT:
 			_set_brightness(0.0)
 	# Rückzug nach Ablauf – fällt das Ende ins verwundbare Fenster, wird dieses noch abgewartet
@@ -175,6 +176,7 @@ func _enter(s: St) -> void:
 
 
 func _fire() -> void:
+	shots_fired += 1
 	Audio.loop_stop("flagship_charge", 0.1)
 	Audio.sfx("flagship_fire", 2.0)
 	var from := weak_point_pos() + (combat.camera.global_position - weak_point_pos()).normalized() * 6.0
@@ -183,8 +185,9 @@ func _fire() -> void:
 	Effects.flash(combat.fx_root, from, UITheme.PINK, 40.0, 0.6)
 
 
+## Rückzug ansetzen – [Vorgabe 0.14.5] erst, wenn es mindestens einmal geschossen hat.
 func start_retreat_timer() -> void:
-	if not _retreat_armed:
+	if shots_fired > 0 and not _retreat_armed:
 		_retreat_armed = true
 		retreat_timer = Config.flagship_retreat_delay
 

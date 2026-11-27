@@ -31,15 +31,15 @@ func _ready() -> void:
 	hit_radius = Config.fighter_hit_radius
 	hud_color = UITheme.FIGHTER_COLOR
 	display_name = "FIGHTER"
-	model = Assets.model("fighter")
+	model = Assets.model("ix_fighter" if ixmora else "fighter")   # [0.14.5] Ixmora: Sichel-Fighter
 	add_child(model)
-	spawn_engine_glows(["Engine_L", "Engine_R"], Color(1.0, 0.5, 0.18), 1.5)
+	spawn_engine_glows(["Engine_L", "Engine_R"], Color(0.55, 0.6, 1.0) if ixmora else Color(1.0, 0.5, 0.18), 1.5)
 	_retune()
 	orbit_phase = randf() * TAU
 	flyover_timer = randf_range(Config.fighter_flyover_min, Config.fighter_flyover_max)
 	fire_timer = randf_range(Config.fighter_first_fire_min, Config.fighter_first_fire_max) / maxf(fire_rate_factor, 0.1)   # [FREI] erster Feuerstoß schon im Anflug
 	Audio.sfx_3d("warp_in", combat, global_position, -6.0)
-	Effects.warp_in(combat.fx_root, global_position, 5.0, Color(1.0, 0.5, 0.25))
+	Effects.warp_in(combat.fx_root, global_position, 5.0, Color(0.55, 0.55, 1.0) if ixmora else Color(1.0, 0.5, 0.25))
 
 
 func _retune() -> void:
@@ -64,7 +64,7 @@ func _process(delta: float) -> void:
 			_burst_t = Config.fighter_burst_gap
 			if local.z < -8.0:
 				_fire_shot()
-	var speed := Config.fighter_speed
+	var speed := Config.planet_fighter_speed if planet_mode else Config.fighter_speed
 	var lt := Vector3.ZERO
 	match st:
 		St.ARRIVE, St.ORBIT:
@@ -112,6 +112,11 @@ func _process(delta: float) -> void:
 	var to := target - global_position
 	var dist := to.length()
 	var desired := Vector3.ZERO if dist < 0.01 else to / dist * minf(speed, dist * 2.2 + 6.0)
+	if planet_mode and combat is PlanetCombat:
+		# [Vorgabe 0.14.5] Flug des Spielers mitrechnen (die Ziele liegen relativ zu ihm), Höchsttempo über Grund
+		desired += (combat as PlanetCombat).player_velocity()
+		if desired.length() > speed:
+			desired = desired.normalized() * speed
 	velocity = velocity.lerp(desired, 1.0 - exp(-Config.fighter_steer * delta))
 	global_position += velocity * delta
 	# nie unter dem Spieler hindurch: beim Überflug immer oberhalb bleiben
@@ -150,7 +155,8 @@ func _fire_shot() -> void:
 	var gun := Assets.find_node_named(model, "Gun_L" if _burst_left % 2 == 0 else "Gun_R")
 	var from := (gun as Node3D).global_position if gun else global_position
 	combat.shots.fire_enemy(ShotSystem.Kind.E_FIGHTER, from, damage if damage >= 0.0 else Config.fighter_damage, Config.fighter_hit_chance, Config.fighter_shot_speed, self)
-	Audio.sfx_3d("enemy_shot_fighter", combat, from, 0.0, 0.06, 0, 70.0)
+	# [Vorgabe 0.14.5] Ixmora-Fighter: basslastiger Laser
+	Audio.sfx_3d("enemy_shot_fighter_ix" if ixmora else "enemy_shot_fighter", combat, from, 0.0, 0.06, 0, 70.0)
 
 
 func on_laser_hit(res: Dictionary) -> void:

@@ -228,6 +228,9 @@ func _no_target(sc: CombatBase, delta: float) -> void:
 			_decide_t = 0.0
 			Main.instance.open_map()
 		return
+	if sc is SpaceCombat and (sc as SpaceCombat)._flagship_coming():
+		_decide_t = 0.0
+		return   # [0.14.5] Flaggschiff kommt gleich (nach dem letzten Zerstörer)
 	_decide_t += delta
 	if _decide_t > 3.0:
 		_decide_t = 0.0
@@ -244,7 +247,7 @@ func _fly(sc: CombatBase, delta: float) -> void:
 	var target: Enemy = null
 	var best := INF
 	for e in sc.enemies:
-		if not is_instance_valid(e) or not e.alive:
+		if not is_instance_valid(e) or not e.alive or e is Flak:   # [0.14.5] Flaks bleiben stehen
 			continue
 		var d: float = e.global_position.distance_to(sc.camera.global_position)
 		# Fighter zuerst (Weltraum), auf Planeten Zerstörer beim Bombardieren bevorzugen
@@ -443,7 +446,7 @@ func _h_pick_target(sc: CombatBase) -> Enemy:
 	var best_pri := INF
 	var cur_pri := INF
 	for e in sc.enemies:
-		if not is_instance_valid(e) or not e.alive:
+		if not is_instance_valid(e) or not e.alive or e is Flak:   # [0.14.5] Flaks bleiben stehen (Messung: schlechtester Fall)
 			continue
 		if e is Flagship and _h_flag_given_up(e as Flagship):
 			continue
@@ -467,6 +470,10 @@ func _h_pick_target(sc: CombatBase) -> Enemy:
 ## (HUD: "letzte Chance"), dann dreht er ab und öffnet die Karte.
 func _h_flag_given_up(f: Flagship) -> bool:
 	if f.squadron == null or f.squadron.state != SquadronData.State.DESTROYED:
+		return false
+	# [0.14.5] Das Flaggschiff kommt erst nach dem Schwadron und hat genau ein sicheres Fenster vor seinem ersten
+	# Schuss: bis dahin dranbleiben, danach (kein neues Fenster mehr) abdrehen
+	if f.shots_fired == 0:
 		return false
 	return _clock - _sq_done_clock > h_flag_linger
 
@@ -801,8 +808,6 @@ func _squadron_threat_eta(sq: SquadronData) -> float:
 			return 30.0
 		SquadronData.State.TRANSIT:
 			var eta := GameState.squadron_eta(sq)
-			if GameState.is_squadron_stopped(sq):
-				eta += Config.single_destroyer_stop_time
 			if sq.target_kind == SquadronData.TargetKind.STATION:
 				eta += 30.0   # Stationsangriff: keine Stadt direkt in Gefahr
 			return eta
@@ -867,7 +872,7 @@ func _enemy_planet(sc: PlanetCombat, delta: float) -> bool:
 	_switch_t -= delta
 	var fighters := 0
 	for e in sc.enemies:
-		if is_instance_valid(e) and e.alive:
+		if is_instance_valid(e) and e.alive and e.kind == Enemy.Kind.FIGHTER:
 			fighters += 1
 	if fighters > 0:
 		_set_weapon(sc, CombatBase.Weapon.LASER)
@@ -950,6 +955,10 @@ func _nearest_city(sc: PlanetCombat) -> int:
 ## Waffe über die normale Eingabe wechseln (Q/Tab), wie ein Spieler.
 func _set_weapon(sc: CombatBase, w: int) -> void:
 	if not sc.bombs_allowed() or sc.weapon == w or _switch_t > 0.0:
+		return
+	# [0.14.5] Flak im Visier: die automatische Waffenwahl macht aus dem Laser die Ionen-Kanone – das ist kein
+	# Grund umzuschalten (sonst landete der Testfahrer im Bombenmodus)
+	if w == CombatBase.Weapon.LASER and sc.weapon == CombatBase.Weapon.ION and sc.weapon_manual == CombatBase.Weapon.LASER:
 		return
 	_switch_t = 0.5
 	_release()

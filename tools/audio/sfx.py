@@ -374,6 +374,26 @@ def enemy_shot_fighter(rng):
     return rev_mono(saturate(x + hiss, 2.2), "small", 0.2)
 
 
+@sfx("enemy_shot_fighter_ix", -16)
+def enemy_shot_fighter_ix(rng):
+    """[0.14.5] Ixmora-Fighter: basslastiger Laser – tiefer Sweep mit Sub-Stoß, aber genug Mitten, damit er auch auf
+    kleinen Lautsprechern (Steam Deck, Laptop) hörbar bleibt; deutlich dunkler als der Vorrhal-Laser."""
+    n = ns(0.42)
+    t = tarr(n)
+    # tiefer Sweep: kurzer Anstieg, dann 420 Hz -> 105 Hz
+    f = np.where(t < 0.02, 220 + (420 - 220) * (t / 0.02), 105 + 315 * np.exp(-(t - 0.02) / 0.07))
+    tone = saw(f, n) * 0.6 + square(f * 0.5, n, 0.4) * 0.4
+    body = svf(tone, 1100 + 1600 * np.exp(-t / 0.05), 1.3, "lp") * exp_decay(n, 0.12, attack=0.002)
+    # Mitten-Formant (hörbar auf kleinen Lautsprechern)
+    mid = svf(tone, 520, 2.2, "bp") * exp_decay(n, 0.1, attack=0.002) * 0.9
+    # Sub-Stoß (wie ein kleiner Kick) unter dem Schuss
+    sub = sine(52 + 80 * np.exp(-t / 0.025), n) * exp_decay(n, 0.07, attack=0.001) * 0.55
+    zap = svf(white(n, rng), 1800, 1.2, "bp") * exp_decay(n, 0.018) * 0.25
+    x = saturate(body * 1.2 + mid + sub + zap, 2.4)
+    x = svf(x, 3600, 0.7, "lp")
+    return rev_mono(x, "small", 0.18)
+
+
 @sfx("enemy_shot_destroyer", -13)
 def enemy_shot_destroyer(rng):
     n = ns(1.1)
@@ -1390,7 +1410,8 @@ MAXDUR = {
     "laser_1": 0.42, "laser_2": 0.4, "laser_3": 0.45, "ion_fire": 1.45, "ion_ready": 0.5, "shield_hit": 0.8,
     "shield_break": 1.05, "laser_deflect": 0.45, "explosion_small_1": 1.55, "explosion_small_2": 1.5,
     "explosion_small_3": 1.55, "explosion_large_1": 3.1, "explosion_large_2": 3.2, "explosion_huge": 5.6,
-    "player_hit_light": 0.55, "player_hit_heavy": 1.4, "enemy_shot_fighter": 0.42, "enemy_shot_destroyer": 1.25,
+    "player_hit_light": 0.55, "player_hit_heavy": 1.4, "enemy_shot_fighter": 0.42, "enemy_shot_fighter_ix": 0.5,
+    "enemy_shot_destroyer": 1.25,
     "flagship_fire": 3.0, "near_miss": 0.9, "incoming": 0.6, "warning_low_energy": 0.8, "hyperjump": 2.8,
     "hyperjump_arrive": 1.8, "warp_in": 1.15, "dock_slide": 3.3, "dock_clamp": 1.15, "refuel_tick": 0.2,
     "refuel_complete": 1.5, "city_destroyed": 3.5, "ui_move": 0.08, "ui_select": 0.3, "ui_back": 0.25,

@@ -141,6 +141,26 @@ func _energy_color() -> Color:
 	return UITheme.GREEN
 
 
+const FLAK_COLOR := Color(1.0, 0.5, 0.22)   ## [0.14.5] Flak (Lagefeld, Scanner)
+
+
+## [0.14.5] Flaks im Planetenscanner: lebende als Dreieck (Spitze nach oben), zerstörte als kleines graues Kreuz.
+## scan: Callable(Vector2 Welt) -> Vector2 (Scanner-Offset); c, r: Mitte und Radius des Scanners.
+static func draw_scanner_flaks(ci: CanvasItem, pc: PlanetCombat, c: Vector2, r: float, scan: Callable) -> void:
+	for i in pc.planet.flak_pos.size():
+		var p: Vector2 = scan.call(pc.planet.flak_pos[i])
+		if p.length() > r - 4.0:
+			p = p.normalized() * (r - 4.0)
+		var q := c + p
+		if pc.planet.flak_alive[i]:
+			var tri := PackedVector2Array([q + Vector2(0, -6.5), q + Vector2(5.5, 4.5), q + Vector2(-5.5, 4.5)])
+			ci.draw_colored_polygon(tri, FLAK_COLOR)
+			ci.draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), Color(1.0, 0.85, 0.6, 0.9), 1.2, true)
+		else:
+			ci.draw_line(q - Vector2(3, 3), q + Vector2(3, 3), Color(0.5, 0.5, 0.55, 0.7), 1.5)
+			ci.draw_line(q - Vector2(3, -3), q + Vector2(3, -3), Color(0.5, 0.5, 0.55, 0.7), 1.5)
+
+
 ## Lage-Zeilen [Bezeichnung, Wert, Farbe, (Zerstörerfarben)] für die aktuelle Kampfszene.
 func _lage_lines() -> Array:
 	var fl := false
@@ -168,6 +188,9 @@ func _lage_lines() -> Array:
 			lines.append(["VERSTÄRKUNG", "%d" % rf, UITheme.FIGHTER_COLOR])   # nur bei 0 Verteidigern: ersetzt die Zeile
 		else:
 			lines.append(["VERTEIDIGER", "%d" % ep.planet.defenders, UITheme.FIGHTER_COLOR if ep.planet.defenders > 0 else UITheme.GREEN])
+		if not ep.planet.flak_pos.is_empty():   # [0.14.5]
+			var fa := ep.planet.alive_flaks()
+			lines.append(["FLAK", "%d / %d" % [fa, ep.planet.flak_pos.size()], FLAK_COLOR if fa > 0 else UITheme.GREEN])
 		lines.append(["BOMBEN", "%d / %d" % [GameState.bombs, Config.bombs_max], UITheme.AMBER if GameState.bombs > 0 else UITheme.RED])
 	elif combat is PlanetCombat:
 		var pc: PlanetCombat = combat
@@ -196,6 +219,9 @@ func _lage_lines_reduced(flagship_present: bool) -> Array:
 		lines.append(["FEINDSTÄDTE", "%d / %d" % [ep.planet.alive_cities(), ep.planet.cities.size()], Color(1.0, 0.4, 0.62)])
 		var active := ep.planet.defenders > 0 or ep.reinforcements_alive() > 0
 		lines.append(["VERTEIDIGER", "AKTIV" if active else "AUS", UITheme.FIGHTER_COLOR if active else UITheme.GREEN])
+		if not ep.planet.flak_pos.is_empty():   # [0.14.5] ab Normal ohne Anzahl
+			var fl_on := ep.planet.alive_flaks() > 0
+			lines.append(["FLAK", "AKTIV" if fl_on else "AUS", FLAK_COLOR if fl_on else UITheme.GREEN])
 		lines.append(["BOMBEN", "%d / %d" % [GameState.bombs, Config.bombs_max], UITheme.AMBER if GameState.bombs > 0 else UITheme.RED])
 		return lines
 	elif combat is PlanetCombat:

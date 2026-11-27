@@ -804,8 +804,8 @@ func _draw_squadron(f: Control, sq: SquadronData) -> void:
 		f.draw_rect(Rect2(rect.position + Vector2(rect.size.x * 0.35, -5), Vector2(rect.size.x * 0.3, 3)), UITheme.PINK)
 	var label := sq.name.to_upper().replace("SCHWADRON ", "")
 	_text(f, sp + Vector2(w * 0.5 + 6, 5), label, _f_disp, 12, Color(UITheme.RED, 0.9))
-	if GameState.is_squadron_stopped(sq):
-		_text(f, sp + Vector2(w * 0.5 + 6, 22), "steht", _f_body, 15, Color(UITheme.TEXT_DIM, 0.9))
+	if sq.state == SquadronData.State.TRANSIT and GameState.is_squadron_slowed(sq):
+		_text(f, sp + Vector2(w * 0.5 + 6, 22), "langsam", _f_body, 15, Color(UITheme.TEXT_DIM, 0.9))
 	elif sq.state == SquadronData.State.WAITING:
 		_text(f, sp + Vector2(w * 0.5 + 6, 22), "wartet", _f_body, 15, Color(UITheme.TEXT_DIM, 0.9))
 
@@ -841,7 +841,7 @@ func _draw_top(vp: Vector2) -> void:
 	else:
 		stats.append(["STUFE", str(GameState.level + 1)])
 		stats.append(["STÄDTE", "%d / %d" % [GameState.total_alive_cities(), GameState.total_cities()]])
-		stats.append(["SCHWADRONE", "%d / %d" % [GameState.squadrons.size(), Config.max_squadrons]])
+		stats.append(["SCHWADRONE", _squadron_count_text()])
 	if Config.enemy_system_enabled:
 		stats.append(["BOMBEN", "%d / %d" % [GameState.bombs, Config.bombs_max]])
 	var sx := x + 300.0
@@ -979,7 +979,10 @@ func _draw_panel(vp: Vector2) -> void:
 					SquadronData.State.WAITING:
 						_text(f, Vector2(x, y), "Wartet am Sprungpunkt nach %s" % GameState.STAR_NAME, _f_bold, 22, UITheme.AMBER)
 						y += 28
-						_text(f, Vector2(x, y), "(springt, sobald dort weniger als %d Schwadrone sind)" % Config.max_squadrons, _f_body, 19, UITheme.TEXT_DIM)
+						if GameState.is_unlimited_squadron(sq4):
+							_text(f, Vector2(x, y), "(springt nach dem Kampf – für Ixmora gilt keine Grenze)", _f_body, 19, UITheme.TEXT_DIM)
+						else:
+							_text(f, Vector2(x, y), "(springt, sobald dort weniger als %d aus Vorrhal sind)" % Config.max_squadrons if GameState.second_active and Config.second_system_unlimited else "(springt, sobald dort weniger als %d Schwadrone sind)" % Config.max_squadrons, _f_body, 19, UITheme.TEXT_DIM)
 						y += 26
 					SquadronData.State.TRANSIT when sq4.system != 0:
 						_text(f, Vector2(x, y), "Gestartet von %s" % sq4.origin, _f_body, 22, UITheme.TEXT)
@@ -991,10 +994,8 @@ func _draw_panel(vp: Vector2) -> void:
 					SquadronData.State.TRANSIT:
 						_text(f, Vector2(x, y), "Ziel: " + GameState.squadron_target_name(sq4), _f_bold, 22, UITheme.AMBER)
 						y += 28
-						if GameState.is_squadron_stopped(sq4):
-							_text(f, Vector2(x, y), "steht derzeit still", _f_body, 22, UITheme.TEXT)
-						else:
-							_text(f, Vector2(x, y), "Ankunft in ca. %s" % GameState.format_time(GameState.squadron_eta(sq4)), _f_body, 22, UITheme.TEXT)
+						var slow := " (Dritteltempo)" if GameState.is_squadron_slowed(sq4) else ""
+						_text(f, Vector2(x, y), "Ankunft in ca. %s%s" % [GameState.format_time(GameState.squadron_eta(sq4)), slow], _f_body, 22, UITheme.TEXT)
 						y += 28
 					SquadronData.State.LANDED:
 						_text(f, Vector2(x, y), "Gelandet auf " + GameState.squadron_target_name(sq4), _f_bold, 22, UITheme.RED)
@@ -1050,7 +1051,7 @@ func _draw_panel(vp: Vector2) -> void:
 			_text(f, Vector2(x, y), "%d / %d" % [GameState.total_alive_cities(), GameState.total_cities()], _f_mono, 24, UITheme.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, w)
 			y += 32
 			_text(f, Vector2(x, y), "Schwadrone dort", _f_body, 22, UITheme.TEXT_DIM)
-			_text(f, Vector2(x, y), "%d / %d" % [GameState.squadrons.size(), Config.max_squadrons], _f_mono, 24, UITheme.RED if GameState.squadrons.size() > 0 else UITheme.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, w)
+			_text(f, Vector2(x, y), _squadron_count_text(), _f_mono, 24, UITheme.RED if GameState.squadrons.size() > 0 else UITheme.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, w)
 			y += 32
 			var attacked := 0
 			for hp in GameState.planets:
@@ -1254,3 +1255,12 @@ func _dashed_circle(c: Control, center: Vector2, r: float, col: Color) -> void:
 	for i in n:
 		if i % 2 == 0:
 			c.draw_arc(center, r, TAU * i / n, TAU * (i + 1) / n, 3, col, 1.0, true)
+
+
+## [Vorgabe 0.14.5] Schwadrone in Helion: „n / 6“ zählt nur die begrenzten (Vorrhal), die aus Ixmora stehen als „+ k“ dahinter.
+func _squadron_count_text() -> String:
+	var txt := "%d / %d" % [GameState.limited_squadron_count(), Config.max_squadrons]
+	var extra := GameState.unlimited_squadron_count()
+	if extra > 0:
+		txt += " +%d" % extra
+	return txt

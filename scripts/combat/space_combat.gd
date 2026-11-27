@@ -32,6 +32,7 @@ var wave := 0
 var wave_timer := -1.0
 var destroyer_timer := -1.0
 var flagship: Flagship = null
+var _flagship_pending := -1.0   ## [Vorgabe 0.14.5] Sekunden bis zum Erscheinen des Flaggschiffs nach dem letzten Zerstörer
 var station_node: Node3D = null
 var station_ring: Node3D = null
 var station_beacons: Array = []
@@ -196,13 +197,18 @@ func music_track() -> String:
 		Mode.STAR:
 			return "combat_space"   # Anspannung: die Hitze steigt
 	# Schwadron: Kampfmusik nur, solange gekämpft wird (bzw. ein Flaggschiff noch da ist)
-	if phase != Phase.DONE or _flagship_alive():
+	if phase != Phase.DONE or _flagship_alive() or _flagship_coming():
 		return "combat_space"
 	return calm
 
 
 func _flagship_alive() -> bool:
 	return flagship != null and is_instance_valid(flagship) and flagship.alive
+
+
+## [Vorgabe 0.14.5] Flaggschiff angekündigt (Restzeit bis zum Erscheinen, < 0 = keins)
+func _flagship_coming() -> bool:
+	return _flagship_pending >= 0.0
 
 
 func map_allowed() -> bool:
@@ -513,6 +519,10 @@ func _process(delta: float) -> void:
 			_update_destroyer_phase(delta)
 		Phase.DOCK_APPROACH, Phase.DOCK_CLAMP, Phase.REFUEL:
 			_update_docking(delta)
+	if _flagship_pending >= 0.0:
+		_flagship_pending -= delta
+		if _flagship_pending < 0.0:
+			_spawn_flagship()
 
 
 # =============================================================================================
@@ -594,14 +604,16 @@ func _spawn_wave() -> void:
 			f.fire_rate_factor = Config.reception_fire_rate_factor
 			f.burst_shots = Config.reception_burst_shots
 			f.damage = Config.enemy_fighter_damage
-		var local := Vector3(randf_range(-55, 55) + (i - 1) * 30.0, randf_range(-12, 28), -randf_range(170, 230))
+		var local := Vector3(randf_range(-55, 55) + (float(i) - (n - 1) * 0.5) * 30.0, randf_range(-12, 28), -randf_range(170, 230))
 		add_enemy(f, camera.global_position + cb * local)
 		if counted:
 			orbit_spawned += 1
 	Audio.sfx("wave_incoming", -2.0)
-	if not Config.combat_intel:
-		# [Vorgabe 0.14.4] ab Normal ohne Wellenzahl gesamt und ohne Anzahl der Fighter
-		hud.show_message("WELLE %d" % wave, "FIGHTER IM ANFLUG", 1.8, UITheme.FIGHTER_COLOR)
+	# [Vorgabe 0.14.5] Ansage je Stufe (fighter_wave_info): ab Normal keine, Anfänger ohne Wellennummer
+	if Config.fighter_wave_info <= 0:
+		return
+	if Config.fighter_wave_info == 1:
+		hud.show_message("FIGHTER IM ANFLUG", "%d Fighter" % n, 1.8, UITheme.FIGHTER_COLOR)
 		return
 	var title := "WELLE %d" % wave + (" / %d" % total_waves if total_waves > 0 else "")
 	hud.show_message(title, "%d FIGHTER IM ANFLUG" % n, 1.8, UITheme.FIGHTER_COLOR)
@@ -625,8 +637,6 @@ func _fighters_cleared() -> void:
 				phase = Phase.DESTROYERS
 				destroyer_timer = Config.destroyer_next_delay
 				hud.show_message("ZERSTÖRER IM ANFLUG", "Ionen-Kanone bereit – Zerstörer stehen seitlich außerhalb der Sicht", 2.6, UITheme.AMBER)
-				if squadron.has_flagship and flagship == null:
-					_spawn_flagship()
 			else:
 				phase = Phase.DONE
 		Mode.STATION:
@@ -665,8 +675,6 @@ func _start_squadron_fight(intro: bool) -> void:
 		destroyer_timer = 1.6
 		if intro:
 			hud.show_message(squadron.name.to_upper(), _composition_text(squadron), 2.6, UITheme.RED)
-		if squadron.has_flagship:
-			_spawn_flagship()
 	else:
 		phase = Phase.DONE
 
@@ -785,11 +793,13 @@ func _on_squadron_destroyed(sq: SquadronData) -> void:
 	location_sub = "Schwadron vernichtet"
 	hud.show_message("SCHWADRON VERNICHTET", "+%d Bonus" % Config.bonus_squadron_destroyed, 3.5, UITheme.GREEN)
 	Audio.sfx("squadron_destroyed")
-	if _flagship_alive():
-		flagship.start_retreat_timer()
+	# [Vorgabe 0.14.5] Das Flaggschiff kommt erst jetzt, wenn alle Zerstörer vernichtet sind (kurz danach, damit die
+	# Meldung lesbar bleibt). Die Kampfmusik läuft weiter.
+	if sq.has_flagship and not _flagship_alive():
+		_flagship_pending = Config.flagship_spawn_delay
 		if Config.combat_intel:
-			hud.show_message("SCHWADRON VERNICHTET", "Das Flaggschiff zieht sich gleich zurück – letzte Chance!", 3.5, UITheme.GREEN)
-	else:
+			hud.show_message("SCHWADRON VERNICHTET", "+%d Bonus · Das Flaggschiff greift ein!" % Config.bonus_squadron_destroyed, 3.5, UITheme.GREEN)
+	elif not _flagship_alive():
 		Audio.play_music(music_track(), 3.0)
 
 

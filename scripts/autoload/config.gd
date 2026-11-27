@@ -52,27 +52,28 @@ const DIFFICULTY_LEVELS := [
 		"values": {"difficulty_scale": 0.75, "initial_squadrons": 2, "enemy_city_count_min": 6, "enemy_city_count_max": 8,
 			"enemy_home_city_count": 12, "enemy_planet_area_factor": 1.0}},
 	{"key": "anfaenger", "name": "Anfänger",
-		"desc": "2 Schwadrone zu Beginn, 6–8 Städte je Feindplanet (bis 0.12.0 „Normal“)",
+		"desc": "2 Schwadrone zu Beginn, 6–8 Städte je Feindplanet, Fighter-Wellen ohne Nummer (bis 0.12.0 „Normal“)",
 		"values": {"difficulty_scale": 1.0, "initial_squadrons": 2, "enemy_city_count_min": 6, "enemy_city_count_max": 8,
-			"enemy_home_city_count": 12, "enemy_planet_area_factor": 1.0}},
+			"enemy_home_city_count": 12, "enemy_planet_area_factor": 1.0, "fighter_wave_info": 1}},
 	{"key": "normal", "name": "Normal",
-		"desc": "Wie Anfänger, aber 3 Schwadrone zu Beginn – die Stärke des Gegners steht nur noch auf der Karte, nicht im Kampf",
+		"desc": "Wie Anfänger, aber 3 Schwadrone zu Beginn und 1 Flak je Feindplanet – die Stärke des Gegners steht nur noch auf der Karte, nicht im Kampf",
 		"values": {"difficulty_scale": 1.0, "initial_squadrons": 3, "enemy_city_count_min": 6, "enemy_city_count_max": 8,
-			"enemy_home_city_count": 12, "enemy_planet_area_factor": 1.0, "combat_intel": false}},
+			"enemy_home_city_count": 12, "enemy_planet_area_factor": 1.0, "combat_intel": false, "fighter_wave_info": 0, "flak_count": 1}},
 	{"key": "fortgeschritten", "name": "Fortgeschritten",
-		"desc": "4 Schwadrone zu Beginn, 15–17 Städte je Feindplanet (Heimatwelt 20), weiter verteilt – Stärke des Gegners nur auf der Karte",
+		"desc": "4 Schwadrone zu Beginn, 15–17 Städte je Feindplanet (Heimatwelt 20), weiter verteilt, 1 Flak je Feindplanet – Stärke des Gegners nur auf der Karte",
 		"values": {"difficulty_scale": 1.0, "initial_squadrons": 4, "enemy_city_count_min": 15, "enemy_city_count_max": 17,
-			"enemy_home_city_count": 20, "enemy_planet_area_factor": 1.45, "combat_intel": false}},
+			"enemy_home_city_count": 20, "enemy_planet_area_factor": 1.45, "combat_intel": false, "fighter_wave_info": 0,
+			"flak_count": 1}},
 	{"key": "hart", "name": "Hart",
-		"desc": "Wie Fortgeschritten, Schwadrone in Helion 10 % schneller – kann Vorrhal keine Schwadrone mehr bauen, greift ein zweites, kleineres Feindsystem an",
+		"desc": "Wie Fortgeschritten, Schwadrone in Helion 10 % schneller, Fighter-Wellen bis 4, 2 Flaks je Feindplanet – kann Vorrhal keine Schwadrone mehr bauen, greift ein zweites Feindsystem an",
 		"values": {"difficulty_scale": 1.0, "initial_squadrons": 4, "enemy_city_count_min": 15, "enemy_city_count_max": 17,
 			"enemy_home_city_count": 20, "enemy_planet_area_factor": 1.45, "squadron_speed_factor": 1.1, "second_system_mode": 1,
-			"combat_intel": false}},
+			"combat_intel": false, "fighter_wave_info": 0, "fighters_per_wave": 4, "enemy_reinforce_max": 4, "flak_count": 2}},
 	{"key": "experte", "name": "Experte",
-		"desc": "Wie Hart – das zweite Feindsystem greift aber schon an, sobald in Helion erstmals {empty_time} s lang {empty_max} unterwegs ist",
+		"desc": "Wie Hart, aber Fighter-Wellen bis 5 und 3 Flaks je Feindplanet – das zweite Feindsystem greift schon an, sobald in Helion erstmals {empty_time} s lang {empty_max} unterwegs ist",
 		"values": {"difficulty_scale": 1.0, "initial_squadrons": 4, "enemy_city_count_min": 15, "enemy_city_count_max": 17,
 			"enemy_home_city_count": 20, "enemy_planet_area_factor": 1.45, "squadron_speed_factor": 1.1, "second_system_mode": 2,
-			"combat_intel": false}},
+			"combat_intel": false, "fighter_wave_info": 0, "fighters_per_wave": 5, "enemy_reinforce_max": 5, "flak_count": 3}},
 ]
 
 # ---------------------------------------------------------------------------------------------
@@ -171,9 +172,17 @@ var ion_hurts_fighters := true          ## [FREI] Ionen-Kugel zerstört auch Fig
 #  Fighter
 # ---------------------------------------------------------------------------------------------
 var fighter_points := 50                ## [ORIGINAL]
-var fighters_per_wave := 3              ## [ORIGINAL] Dreierwellen
+var fighters_per_wave := 3              ## [ORIGINAL] Dreierwellen; [Vorgabe 0.14.5] Hart 4, Experte 5 (alle Kämpfe, auch Verstärkung)
+## [Vorgabe 0.14.5] Ansage der Fighter-Wellen im Kampf: 2 = „WELLE n / m“ und Anzahl (Kinderspiel), 1 = nur „FIGHTER IM
+## ANFLUG“ mit Anzahl, ohne Wellennummer (Anfänger), 0 = keine Ansage (ab Normal – die Stärke steht auf der Karte).
+## Das Warnsignal bleibt auf allen Stufen.
+var fighter_wave_info := 2
 var wave_delay := 2.2                   ## [FREI] Pause zwischen Wellen
 var fighter_speed := 46.0               ## [FREI] m/s
+## [Vorgabe 0.14.5] Fighter auf Planeten fliegen schneller als das eigene Schiff (planet_speed_forward 60 m/s): Sie
+## rechnen dessen Flug mit ein, halten Abstand vor dem Bug und greifen von vorn an (bis 0.14.4: fighter_speed 46 m/s,
+## sie fielen bei Vollgas zurück). Höchsttempo über Grund; Anflug, Überflug und Rückkehr wie im All schneller.
+var planet_fighter_speed := 75.0
 var fighter_hit_radius := 2.9           ## [FREI] Trefferradius eines Fighters (m), dazu laser_hit_tolerance (bis 0.10.1: 3,6)
 var fighter_orbit_speed_min := 0.65     ## [FREI] Tempo des Kreisens um das Fadenkreuz (rad/s) – höher = schwerer zu treffen (bis 0.10.1: 0,5)
 var fighter_orbit_speed_max := 1.5      ## [FREI] (bis 0.10.1: 1,15)
@@ -234,17 +243,25 @@ var flagship_points := 5000             ## [ORIGINAL]
 var flagship_charge_time := 13.0        ## [ORIGINAL] lange Vorlaufzeit; Quadrat wird langsam heller
 var flagship_vulnerable_time := 3.0     ## [Vorgabe 0.14.4] alle Stufen 50 % länger als [ORIGINAL] 2,0 – nur kurz vor dem Schuss verwundbar
 var flagship_cooldown := 14.0           ## [FREI] Pause nach dem Schuss (bis 0.10.1: 4,5)
+## [Vorgabe 0.14.5] Das Flaggschiff erscheint erst, wenn alle Zerstörer vernichtet sind (flagship_spawn_delay Sekunden
+## nach „SCHWADRON VERNICHTET“), wartet flagship_first_cooldown, lädt (Fenster wie immer am Ende) und schießt. Erst
+## danach kann es sich zurückziehen (flagship_retreat_delay nach dem Schuss) – ein Trefferfenster ist also sicher.
+var flagship_spawn_delay := 2.0         ## [FREI]
+var flagship_first_cooldown := 5.0      ## [Vorgabe 0.14.5] Wartezeit vor dem ersten Laden (bis 0.14.4: flagship_cooldown)
 var flagship_damage := 20.0             ## [VERMUTET] ein Fünftel der Energie (bis 0.10.1: 35)
 var flagship_hit_chance := 0.9          ## [FREI] (Ausweichen halbiert)
 var flagship_shot_speed := 115.0        ## [FREI]
 var flagship_distance := 195.0          ## [FREI]
-var flagship_retreat_delay := 10.0      ## [FREI] nach Vernichtung des Schwadrons zieht es sich zurück
+var flagship_retreat_delay := 10.0      ## [FREI] so lange nach seinem ersten Schuss zieht es sich zurück ([Vorgabe 0.14.5]; bis 0.14.4: nach Vernichtung des Schwadrons)
 var flagship_weakpoint_radius := 5.0    ## [FREI] Trefferradius des rosa Quadrats (m)
 
 # ---------------------------------------------------------------------------------------------
 #  Schwadrone (Übersichtskarte)
 # ---------------------------------------------------------------------------------------------
 var max_squadrons := 6                  ## [Vorgabe 0.13.0] bis zu 6 gleichzeitig im Helion-System (bis 0.12.0: 4 [ORIGINAL]); [Vorgabe 0.14.0] gemeinsam für beide Feindsysteme
+## [Vorgabe 0.14.5] Hart/Experte: Die Grenze gilt nur für Schwadrone aus Vorrhal – die aus Ixmora springen immer und
+## zählen nicht mit (ohne Obergrenze; es bremst nur ihre Produktion). false = gemeinsame Grenze wie 0.14.0–0.14.4.
+var second_system_unlimited := true
 ## [Vorgabe 0.12.0] Fighter je Schwadron × Faktor (längere Kämpfe). Orbit-Start, Empfangskomitee und
 ## Planetenverteidiger bleiben unverändert. Das Tempo der Schwadrone rechnet mit der Größe ohne Faktor.
 var squadron_fighter_factor := 2.0
@@ -254,13 +271,17 @@ var squadron_fighters_start_min := 5    ## [FREI] Mindest-Fighterzahl der ersten
 var squadron_fighters_start_max := 8    ## [FREI]
 var squadron_destroyers_min := 1        ## [ORIGINAL] 1–3 Zerstörer
 var squadron_destroyers_max := 3        ## [ORIGINAL]
-var squadron_speed_min := 1.0           ## [ORIGINAL qualitativ] sehr langsam; kleineres Schwadron = langsamer (Karteneinheiten/s)
-var squadron_speed_max := 3.3           ## [FREI]
+## [Vorgabe 0.14.5] Tempo in Helion etwa halbiert: ein normales Schwadron (6–7 Fighter, 2 Zerstörer) braucht vom
+## Sprungpunkt bis Halcyon im Mittel ~15 min, ein kleines (3 Fighter, 1 Zerstörer) ~20 min (bis 0.14.4: 1,0 / 3,3 –
+## ~9 min). Gilt mit stillstehenden Planeten (orbit_motion = false); kreisen sie, holen fast alle Schwadrone sie nicht ein.
+var squadron_speed_min := 0.58          ## [ORIGINAL qualitativ] sehr langsam; kleineres Schwadron = langsamer (Karteneinheiten/s)
+var squadron_speed_max := 1.56          ## [Vorgabe 0.14.5]
 var squadron_speed_home_factor := 0.8   ## [Vorgabe 0.12.0] Schwadrone im Heimatsystem langsamer (mehr Zeit für die längeren Kämpfe)
 var squadron_strength_ref := 26.0       ## [FREI] Stärke (Fighter + 4×Zerstörer + 2×Flaggschiff) für Höchsttempo
-var single_destroyer_stops := true      ## [VERMUTET] nur noch 1 Zerstörer → Schwadron bleibt zeitweise stehen (abschaltbar)
-var single_destroyer_stop_time := 18.0  ## [VERMUTET]
-var single_destroyer_move_time := 10.0  ## [VERMUTET]
+## [Vorgabe 0.14.5] Nur noch 1 Zerstörer (keine Fighter): Das Schwadron fliegt in Helion ohne Halt im Dritteltempo
+## weiter (bis 0.14.4 [VERMUTET]: 18 s Halt, 10 s Flug – im Schnitt gut ein Drittel). Abschaltbar (Optionen).
+var single_destroyer_slow := true
+var single_destroyer_speed_factor := 1.0 / 3.0
 var initial_squadrons := 2              ## [FREI] Schwadrone beim Öffnen der Karte nach dem Orbit-Kampf
 var initial_squadron_levels := [0, 1]   ## [FREI] Stufe je Start-Schwadron (0 = Stufe 1); das zweite kommt mit Zusammensetzung von Stufe 2
 ## [Vorgabe 0.14.4] Start-Schwadrone beginnen auf allen Stufen nahe dem Sprungpunkt des Feindsystems: Anteil der
@@ -297,7 +318,10 @@ var destroyer_engage_time := 18.0       ## [FREI] wie lange er sich dem Spieler 
 var planet_max_engaging := 1            ## [FREI] wie viele Zerstörer sich gleichzeitig freiwillig dem Spieler zuwenden
 var destroyer_disengage_distance := 380.0  ## [FREI]
 var planet_destroyer_altitude := 34.0   ## [FREI] Schwebehöhe über der Stadt
-var orbit_period_inner := 480.0         ## [FREI] Umlaufzeit innerster Planet (s)
+## [Vorgabe 0.14.5] Planeten und Stationen stehen still wie im Original (Lage zufällig je Partie). true = sie kreisen
+## wie bis 0.14.4 mit den Umlaufzeiten unten.
+var orbit_motion := false
+var orbit_period_inner := 480.0         ## [FREI] Umlaufzeit innerster Planet (s), nur mit orbit_motion
 var orbit_period_outer := 1600.0        ## [FREI] Umlaufzeit äußerster Planet (s)
 
 # ---------------------------------------------------------------------------------------------
@@ -346,6 +370,19 @@ var enemy_home_burst_shots := 2         ## [FREI]
 ## wie in 0.10.1 (gemessen ~1,9 statt ~2,0 Energie je abgeschossenem Verteidiger – sie sind jetzt schwerer zu treffen).
 ## 1,8 = alter Trefferwert, gemessen ~15 % gefährlicher als 0.10.1.
 var enemy_fighter_damage := 1.6
+## [Vorgabe 0.14.5] Flaks auf allen Feindplaneten (auch den Heimatwelten): Anzahl je Planet von der Stufe gesetzt
+## (Normal/Fortgeschritten 1, Hart 2, Experte 3; darunter keine). Jede feuert alle flak_interval Sekunden einen Schuss
+## wie ein Zerstörer der Farbe flak_shot_color (1 = grün: Schaden, Trefferchance, Tempo), mehrere versetzt. Nur die
+## Ionen-Kanone zerstört sie (1 Treffer), Laser prallen ab, Bomben wirken nicht; zerstört bleiben sie zerstört.
+var flak_count := 0
+var flak_interval := 90.0               ## [Vorgabe 0.14.5] s zwischen zwei Schüssen einer Flak
+var flak_first_delay := 15.0            ## [FREI] erster Schuss nach der Ankunft (weitere Flaks um interval/Anzahl versetzt)
+var flak_charge_time := 3.0             ## [FREI] sichtbares Aufladen vor dem Schuss (langsam, fotosicher)
+var flak_range := 450.0                 ## [FREI] feuert nur, wenn das Schiff waagerecht näher ist (m)
+var flak_shot_color := 1                ## [Vorgabe 0.14.5] Schuss wie ein grüner Zerstörer (0 blau, 1 grün, 2 rot)
+var flak_points := 1000                 ## [Vorgabe 0.14.5] Punkte je zerstörter Flak
+var flak_city_clearance := 90.0         ## [FREI] Mindestabstand zu Städten (m)
+var flak_spacing := 220.0               ## [FREI] Mindestabstand der Flaks untereinander (m, wird bei Platzmangel kleiner)
 var enemy_defender_wave_delay := 1.0    ## [FREI, Vorgabe] Pause bis zur nächsten Verteidiger-Welle (s) – zwischen den Wellen bleibt kaum Zeit zum Bomben
 var enemy_defender_first_wave := 1.5    ## [FREI] erste Welle nach der Ankunft auf dem Planeten (s)
 ## [FREI, Vorgabe] Sind die Verteidiger eines Planeten vernichtet, kommt gelegentlich Verstärkung (1–3 Fighter),
@@ -354,7 +391,7 @@ var enemy_reinforce_enabled := true
 var enemy_reinforce_interval_min := 14.0     ## [FREI] Abstand zweier Verstärkungen (s), gezählt ab der letzten abgeschossenen
 var enemy_reinforce_interval_max := 26.0     ## [FREI]
 var enemy_reinforce_min := 1                 ## [FREI, Vorgabe] Fighter je Verstärkung
-var enemy_reinforce_max := 3                 ## [FREI, Vorgabe]
+var enemy_reinforce_max := 3                 ## [FREI, Vorgabe]; [Vorgabe 0.14.5] Hart 4, Experte 5 (wie fighters_per_wave)
 ## Schwadron-Produktion: Schwadrone starten sichtbar von äußeren Planeten mit intakten Städten und fliegen
 ## zum Sprungpunkt ins Helion-System. Jede zerstörte Stadt auf einem äußeren Planeten verlangsamt die Produktion,
 ## ohne Städte auf den äußeren Planeten kommt kein neues Schwadron mehr (Heimatwelt produziert nicht).
@@ -362,15 +399,17 @@ var enemy_production_slowdown := 0.15   ## [FREI, Vorgabe "spürbar langsamer"] 
 var enemy_production_ref_cities := 28   ## [Vorgabe 0.13.0] … bezogen auf 28 äußere Städte: bei mehr Städten (Fortgeschritten) wirkt
 										## jede einzelne entsprechend schwächer – die Bremse verläuft nach dem Anteil zerstörter Städte
 var enemy_system_max_squadrons := 3     ## [FREI] höchstens so viele Schwadrone gleichzeitig in einem Feindsystem unterwegs (je System)
-var enemy_transit_speed_factor := 2.5   ## [FREI] im eigenen System fliegen Schwadrone schneller (Transit zum Sprungpunkt)
+## [FREI] im eigenen System fliegen Schwadrone schneller (Transit zum Sprungpunkt). [Vorgabe 0.14.5] Transit 80 % langsamer
+## als bis 0.14.4 (2,5 mit dem alten Tempo): Vorrhal vom Planeten zum Sprungpunkt ~6–18 min.
+var enemy_transit_speed_factor := 1.0
 var enemy_first_launch := 25.0          ## [FREI] erster Start im Feindsystem nach Beginn der Kampagne (s)
 var bonus_victory := 0                  ## [später] Siegbonus/Militär-Rang – wird nach den Tests festgelegt
 
 # ---------------------------------------------------------------------------------------------
 #  Zweites Feindsystem [Vorgabe 0.14.0] (Hart/Experte): 4 Planeten (Heimatwelt + 3 äußere), eigener Stern,
 #  KEIN Empfangskomitee, nur über Helion erreichbar (Sprungpunkt unten rechts, Sprung wie nach Vorrhal).
-#  Produktion, Verteidiger und Bomben wie in Vorrhal. Beide Systeme teilen sich die Grenze max_squadrons in Helion:
-#  am Sprungpunkt wartende Schwadrone springen in der Reihenfolge ihrer Ankunft, egal aus welchem System.
+#  Produktion, Verteidiger und Bomben wie in Vorrhal. Am Sprungpunkt wartende Schwadrone springen in der Reihenfolge
+#  ihrer Ankunft; [Vorgabe 0.14.5] die Grenze max_squadrons in Helion zählt nur Vorrhal (second_system_unlimited).
 #  Sieg erst, wenn auch dort alle Städte zerstört sind.
 # ---------------------------------------------------------------------------------------------
 var second_system_mode := 0             ## [Vorgabe] von der Stufe gesetzt: 0 = kein zweites Feindsystem; 1 = es greift an, sobald Vorrhal

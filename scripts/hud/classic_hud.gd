@@ -251,7 +251,7 @@ func _draw_offscreen(vp: Vector2) -> void:
 	var items := []
 	if Config.offscreen_indicators:
 		for e in combat.enemies:
-			if is_instance_valid(e) and e.alive:
+			if is_instance_valid(e) and e.alive and e.kind != Enemy.Kind.FLAK:   # Flaks stehen im Scanner
 				items.append({"w": e.global_position, "col": intel_color(e), "big": e.kind != Enemy.Kind.FIGHTER, "inc": false})
 	for s in combat.shots.incoming_heavy():
 		items.append({"w": s.pos, "col": UITheme.RED, "big": true, "inc": true})
@@ -622,6 +622,8 @@ func _draw_scanner(c: Vector2, r: float) -> void:
 		else:
 			draw_circle(c + p, 4.5, Color(0.5, 1.0, 1.0), true, -1.0, true)
 			draw_circle(c + p, 8.0, Color(UITheme.CYAN, 0.18), true, -1.0, true)
+	if pc.enemy_mode:
+		HudBase.draw_scanner_flaks(self, pc, c, r, func(w: Vector2) -> Vector2: return _scan(w, center_world, yaw, heading_up, sc))
 	# Aufschlagpunkt der Bombe (Bombenmodus)
 	if pc.enemy_mode and pc.weapon == CombatBase.Weapon.BOMB:
 		var ip := _scan(Vector2(pc.impact_point.x, pc.impact_point.z), center_world, yaw, heading_up, sc)

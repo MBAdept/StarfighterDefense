@@ -149,10 +149,13 @@ func _build_evaluation() -> Control:
 		["Zerstörte Fighter", str(st.get("fighters", 0)), pts.get("fighters", 0)],
 		["Abgeschossene Zerstörer", str(st.get("destroyers", 0)), pts.get("destroyers", 0)],
 		["Vernichtete Flaggschiffe", str(st.get("flagships", 0)), pts.get("flagships", 0)],
+		["Zerstörte Flaks", "%d / %d" % [st.get("flaks", 0), GameState.total_flaks()], pts.get("flaks", 0)],
 		["Zerbombte Feindstädte", "%d / %d" % [st.get("enemy_cities", 0), GameState.enemy_cities_total()] if GameState.enemy_cities_total() > 0 and Config.enemy_system_enabled else str(st.get("enemy_cities", 0)), pts.get("enemy_cities", 0)],
 		["Verlorene eigene Städte", "%d / %d" % [st.get("cities_lost", 0), total_cities] if total_cities > 0 else str(st.get("cities_lost", 0)), null],
 		["Spielzeit", _fmt_time(GameState.play_time), null],
 	]
+	if GameState.total_flaks() == 0:
+		rows.remove_at(3)   # [0.14.5] Flaks gibt es erst ab Normal
 	for r in rows:
 		grid.add_child(UITheme.label(r[0], 26, UITheme.TEXT_DIM))
 		var v := UITheme.label(r[1], 28, UITheme.TEXT, "mono")

@@ -38,6 +38,7 @@ var terrain: PlanetTerrain = null ## [0.14.4] Gelände (Höhe für Bombenflug, F
 var _ground_mat: ShaderMaterial
 var _city_uniforms := []          ## [0.14.4] Vector4 je Stadt (x, z, Platzradius, intakt) für den Boden-Shader
 var _road_ends := []              ## [0.14.4] je Straße/Ader die Städte an den Enden [a, b] (-1 = keine)
+var flaks: Array = []             ## [0.14.5] Flak-Türme (lebende in enemies, zerstörte nur als Stumpf)
 
 
 static func create(p: PlanetData) -> PlanetCombat:
@@ -398,6 +399,12 @@ func player_xz() -> Vector2:
 	return pos
 
 
+## Geschwindigkeit des eigenen Schiffs über Grund (m/s) – [0.14.5] die Fighter rechnen sie mit ein.
+func player_velocity() -> Vector3:
+	var fwd := Vector2(-sin(yaw), -cos(yaw))
+	return Vector3(fwd.x, 0.0, fwd.y) * speed
+
+
 func _update_controls(delta: float) -> void:
 	var inp := steer_input()
 	if Settings.invert_y:
@@ -410,6 +417,8 @@ func _update_controls(delta: float) -> void:
 	speed = lerpf(speed, target_speed, 1.0 - exp(-Config.planet_response * delta))
 	var fwd := Vector2(-sin(yaw), -cos(yaw))
 	pos += fwd * speed * delta
+	if not flaks.is_empty():
+		_push_from_flaks()
 	var lim := planet.area()
 	if pos.length() > lim:
 		pos = pos.normalized() * lim
@@ -439,6 +448,10 @@ func _process(delta: float) -> void:
 	if enemy_mode:
 		if not victory_mode:
 			_update_defender_waves(delta)
+		var cities_left := planet.alive_cities() > 0
+		for f in flaks:
+			if is_instance_valid(f):
+				(f as Flak).active = cities_left   # ohne Städte schützt die Flak nichts mehr
 		_update_bombs(delta)
 		_update_marker(delta)
 		return
@@ -521,10 +534,20 @@ func _update_waves(delta: float) -> void:
 		wp.y = Config.planet_altitude + randf_range(0, 6)
 		add_enemy(f, wp)
 	Audio.sfx("wave_incoming", -2.0)
-	hud.show_message("FIGHTER IM ANFLUG", ("%d Fighter · Welle %d" % [n, wave]) if Config.combat_intel else "Welle %d" % wave, 1.6, UITheme.FIGHTER_COLOR, true)
+	# [Vorgabe 0.14.5] Ansage je Stufe (fighter_wave_info): ab Normal keine, Anfänger ohne Wellennummer
+	if Config.fighter_wave_info >= 2:
+		hud.show_message("FIGHTER IM ANFLUG", "%d Fighter · Welle %d" % [n, wave], 1.6, UITheme.FIGHTER_COLOR, true)
+	elif Config.fighter_wave_info == 1:
+		hud.show_message("FIGHTER IM ANFLUG", "%d Fighter" % n, 1.6, UITheme.FIGHTER_COLOR, true)
 
 
 func _on_enemy_removed(e: Enemy) -> void:
+	if e is Flak:
+		GameState.on_flak_destroyed(planet, (e as Flak).index)
+		var left := planet.alive_flaks()
+		hud.show_message("FLAK ZERSTÖRT", "+%d Punkte%s" % [Config.flak_points, (" · noch %d" % left) if left > 0 and Config.combat_intel else ""], 2.4, UITheme.GREEN)
+		_update_enemy_texts()
+		return
 	if e.kind == Enemy.Kind.FIGHTER:
 		if enemy_mode:
 			if e.has_meta("reinforcement"):
@@ -670,6 +693,7 @@ func _on_unfrozen() -> void:
 func _setup_enemy_planet() -> void:
 	weapon_manual = Weapon.LASER
 	_build_marker()
+	_build_flaks()
 	_update_enemy_texts()
 	var title := ("HEIMATWELT " if planet.is_home else "") + planet.name.to_upper()
 	var alive := planet.alive_cities()
@@ -678,12 +702,59 @@ func _setup_enemy_planet() -> void:
 	elif planet.defenders > 0:
 		wave_timer = Config.enemy_defender_first_wave
 		if Config.combat_intel:
-			hud.show_message(title, "%d Verteidiger steigen auf · %d Bomben an Bord (Q: Bomben)" % [planet.defenders, GameState.bombs], 3.4, UITheme.RED)
+			hud.show_message(title, "%d Verteidiger steigen auf · %d Bomben an Bord (Q: Bomben)%s" % [planet.defenders, GameState.bombs, _flak_note()], 3.4, UITheme.RED)
 		else:
-			hud.show_message(title, "Verteidiger steigen auf · %d Bomben an Bord (Q: Bomben)" % GameState.bombs, 3.4, UITheme.RED)
+			hud.show_message(title, "Verteidiger steigen auf · %d Bomben an Bord (Q: Bomben)%s" % [GameState.bombs, _flak_note()], 3.4, UITheme.RED)
 		Audio.alarm(-6.0)
 	else:
-		hud.show_message(title, "Keine Luftverteidigung · %d Bomben an Bord (Q: Bomben)" % GameState.bombs, 3.2, UITheme.AMBER)
+		hud.show_message(title, "Keine Luftverteidigung · %d Bomben an Bord (Q: Bomben)%s" % [GameState.bombs, _flak_note()], 3.2, UITheme.AMBER)
+
+
+## [0.14.5] Hinweis auf stehende Flaks in der Ankunftsmeldung (Anzahl nur bis Anfänger – dort gibt es keine).
+func _flak_note() -> String:
+	var n := planet.alive_flaks()
+	if n <= 0 or planet.alive_cities() == 0:
+		return ""
+	return " · Flak: Ionen-Kanone"
+
+
+## [Vorgabe 0.14.5] Flak-Türme bauen: Kopf auf Flughöhe, Fuß auf dem Gelände. Lebende feuern versetzt
+## (erster Schuss flak_first_delay, dann je Flak um flak_interval / Anzahl verschoben), zerstörte stehen als Stumpf.
+func _build_flaks() -> void:
+	var n := planet.flak_pos.size()
+	var accent := MapScreen.enemy_accent(planet.system)
+	for i in n:
+		var fp: Vector2 = planet.flak_pos[i]
+		var f := Flak.new()
+		f.index = i
+		f.accent = accent
+		f.ground_y = terrain.surface_height(fp.x, fp.y) if terrain else 0.0
+		f.setup(self, null)
+		f.fire_t = Config.flak_first_delay + float(i) * Config.flak_interval / float(maxi(n, 1))
+		var wp := Vector3(fp.x, Config.planet_altitude, fp.y)
+		if planet.flak_alive[i]:
+			add_enemy(f, wp)
+		else:
+			f.position = wp
+			add_child(f)
+			f.show_wreck()
+		flaks.append(f)
+
+
+## [0.14.5] Türme sind fest: das Schiff schiebt sich an ihnen vorbei statt hindurch.
+func _push_from_flaks() -> void:
+	for f in flaks:
+		if not is_instance_valid(f) or not (f as Flak).alive:
+			continue
+		var c := Vector2((f as Flak).global_position.x, (f as Flak).global_position.z)
+		var d := pos - c
+		var r := Flak.HEAD_R + 6.0
+		if d.length() < r:
+			pos = c + (d.normalized() if d.length() > 0.01 else Vector2(1, 0)) * r
+
+
+func on_flak_deflect(_f: Flak) -> void:
+	hud.show_message("FLAK", "Der Laser prallt ab – nur die Ionen-Kanone zerstört sie", 1.8, UITheme.AMBER, true)
 
 
 func _update_enemy_texts() -> void:
@@ -691,6 +762,8 @@ func _update_enemy_texts() -> void:
 	location_sub = ("FEINDLICHE HEIMATWELT · " if planet.is_home else "Feindplanet · ") + (UITheme.cities_text(alive) if alive > 0 else "alle Städte zerstört")
 	if alive > 0:
 		hint_text = "Q / TAB: Bordlaser / Bomben  ·  Aufschlagmarke auf eine Stadt, dann FEUER  ·  LEERTASTE: Karte"
+		if planet.alive_flaks() > 0:
+			hint_text = "Q / TAB: Bordlaser / Bomben  ·  Flak im Visier: Ionen-Kanone  ·  LEERTASTE: Karte"
 	else:
 		hint_text = "LEERTASTE: Feindkarte"
 
@@ -719,7 +792,8 @@ func _update_defender_waves(delta: float) -> void:
 	var n := mini(Config.fighters_per_wave, planet.defenders)
 	_spawn_defenders(n, false)
 	Audio.sfx("wave_incoming", -2.0)
-	hud.show_message("VERTEIDIGER IM ANFLUG", ("%d Fighter · Bestand %d" % [n, planet.defenders]) if Config.combat_intel else "", 1.6, UITheme.FIGHTER_COLOR, true)
+	if Config.fighter_wave_info > 0:   # [Vorgabe 0.14.5] ab Normal keine Ansage
+		hud.show_message("VERTEIDIGER IM ANFLUG", ("%d Fighter · Bestand %d" % [n, planet.defenders]) if Config.combat_intel else "", 1.6, UITheme.FIGHTER_COLOR, true)
 
 
 ## [Vorgabe] Verteidiger vernichtet: gelegentlich trifft Verstärkung ein (1–3 Fighter), solange Städte stehen.
@@ -738,7 +812,8 @@ func _update_reinforcements(delta: float) -> void:
 	_spawn_defenders(n, true)
 	Audio.sfx("wave_incoming", -2.0)
 	Audio.play_music(music_track(), 2.0)
-	hud.show_message("VERSTÄRKUNG IM ANFLUG", ("%d Fighter" % n) if Config.combat_intel else "", 1.6, UITheme.FIGHTER_COLOR, true)
+	if Config.fighter_wave_info > 0:   # [Vorgabe 0.14.5] ab Normal keine Ansage
+		hud.show_message("VERSTÄRKUNG IM ANFLUG", ("%d Fighter" % n) if Config.combat_intel else "", 1.6, UITheme.FIGHTER_COLOR, true)
 
 
 func _spawn_defenders(n: int, reinforcement: bool) -> void:
@@ -750,6 +825,7 @@ func _spawn_defenders(n: int, reinforcement: bool) -> void:
 		f.burst_shots = Config.enemy_home_burst_shots if planet.is_home else Config.enemy_defender_burst_shots
 		f.damage = Config.enemy_fighter_damage
 		f.setup(self, null)
+		f.ixmora = planet.system == 2   # [0.14.5] Verteidiger der Ixmora-Planeten
 		if reinforcement:
 			f.set_meta("reinforcement", true)
 		var local := Vector3(randf_range(-70, 70), 0, -randf_range(180, 240))

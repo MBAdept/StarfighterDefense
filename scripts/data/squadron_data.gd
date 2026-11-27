@@ -16,7 +16,6 @@ var fighters_initial := 0
 var destroyers: Array = []      ## DestroyerData
 var has_flagship := false
 var level := 0
-var stop_clock := 0.0           ## [VERMUTET] Takt für "bleibt zeitweise stehen"
 var group_city := -1            ## Stadt, um die sich das Schwadron auf dem Planeten gruppiert
 var spawn_time := 0.0
 var system := 0                 ## 0 = Helion-System, 1 = Feindsystem Vorrhal, 2 = zweites Feindsystem (auf dem Weg zum Sprungpunkt)

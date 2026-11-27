@@ -23,8 +23,8 @@ Auf **Hart** und **Experte** greift im Lauf der Partie ein **zweites Feindsystem
 Am Ende steht immer eine **Auswertung**: bei Sieg, Game Over und vorzeitigem Abbruch. Dazu gibt es lokale Highscore-Listen, eine je Schwierigkeitsstufe.
 
 1. **Orbit-Start**: Wehre über dem Heimatplaneten Halcyon 9 (oder 12) Fighter in Dreierwellen ab. Danach ist die Karte freigeschaltet.
-2. **Systemkarte (Leertaste)**: Ziel wählen (Planet, Station, Schwadron) und springen. Ein Sprung kostet Energie, je weiter, desto mehr (2,5–12 %).
-3. **Weltraumkampf**: Erst die Fighter (Bordlaser), danach die Zerstörer nacheinander (Ionen-Kanone). Sie stehen knapp außerhalb des Sichtfelds, also links oder rechts suchen. Ein Flaggschiff kann zusätzlich auftauchen.
+2. **Systemkarte (Leertaste)**: Ziel wählen (Planet, Station, Schwadron) und springen. Ein Sprung kostet Energie, je weiter, desto mehr (2,5–12 %). Planeten und Stationen stehen still (ab 0.14.5, wie im Original). Ihre Lage wird zu Beginn jeder Partie ausgewürfelt.
+3. **Weltraumkampf**: Erst die Fighter (Bordlaser), danach die Zerstörer nacheinander (Ionen-Kanone). Sie stehen knapp außerhalb des Sichtfelds, also links oder rechts suchen. Hat das Schwadron ein Flaggschiff, taucht es erst nach dem letzten Zerstörer auf (ab 0.14.5).
 4. **Planetenkampf**: Die Zerstörer schweben über Städten und bombardieren sie. Im Scanner blinkt die bombardierte Stadt. Sind alle Zerstörer vernichtet, ist der Planet gerettet.
 5. **Raumstation**: Andocken, auftanken (10 %/s in 5-%-Schritten), **Bomben nachladen** und **Systemschäden reparieren**. Wird die Station angegriffen, erst die Fighter vernichten. Stationen sind **besetzbar, aber nicht zerstörbar** (ab 0.14.2): Fällt die Integrität einer angegriffenen Station auf 0 %, ist sie **besetzt**. Die Fighter bleiben dort, Tanken, Bomben und Reparatur gibt es dort nicht mehr. Vernichtest du die Fighter, ist die Station befreit und wieder voll einsatzbereit.
 6. **Stern** (Helion, Vorrhal bzw. Ixmora, Kartenmitte): Energie fast sofort auffüllen, aber schnell wieder weg. Siehe „Sterne und Systemschäden“.
@@ -39,10 +39,13 @@ Am Ende steht immer eine **Auswertung**: bei Sieg, Game Over und vorzeitigem Abb
 - **Feindkarte**: Stern Vorrhal und 5 Planeten. Die Heimatwelt Xhal liegt innen und hat 12 Städte. Die 4 äußeren Planeten (Kethra, Uzhul, Drauth, Myrrax) haben je 6–8 Städte. Auf Fortgeschritten sind es 20 bzw. 15–17. Unten rechts liegt der **Rücksprungpunkt** nach Helion, als Symbol dient unser Stern. Sprünge innerhalb des Feindsystems kosten wie gewohnt 2,5–12 % je nach Entfernung.
 - **Schwadron-Nachschub**: Von den äußeren Planeten starten sichtbar neue Schwadrone (Ring „START!“). Sie fliegen zum Sprungpunkt und springen ins Helion-System, sofern dort weniger als 6 unterwegs sind (bis 0.12.0: 4), sonst warten sie. Diese Schwadrone haben Zerstörer und eventuell ein Flaggschiff. Du kannst sie anwählen und **abfangen**.
 - **Produktion**: Jede zerstörte Stadt auf einem äußeren Planeten verlangsamt den Nachschub spürbar. Gezählt wird der Anteil der zerstörten äußeren Städte: Bei 28 äußeren Städten sind das +15 % Abstand je Stadt. Bei mehr Städten wirkt jede einzelne schwächer, bei weniger stärker. Ohne Städte auf den äußeren Planeten kommen **keine neuen Schwadrone** mehr. Die Heimatwelt baut keine Schwadrone.
-- **Feindplaneten angreifen**: Die Städte werden von Fightern verteidigt. Außenplaneten haben 9–12, die Heimatwelt 18. Sie kommen in Dreierwellen dicht hintereinander und **regenerieren sich nicht**.
+- **Feindplaneten angreifen**: Die Städte werden von Fightern verteidigt. Außenplaneten haben 9–12, die Heimatwelt 18. Sie kommen in Wellen dicht hintereinander (3 Fighter, auf Hart 4, auf Experte 5) und **regenerieren sich nicht**. Auf Planeten fliegen sie mit 75 m/s schneller als dein Schiff (60 m/s) und greifen von vorn an, auch wenn du Vollgas gibst (ab 0.14.5).
   - Die Verteidiger nehmen dein Schiff so heftig unter Beschuss, dass zum Bomben keine Zeit bleibt: 2,5-fache Feuerrate mit Doppelschuss, auf der Heimatwelt sogar 3-fach.
   - Also erst die Verteidiger mit dem Bordlaser abwehren, dann bombardieren.
-  - Ist der Verteidiger-Bestand vernichtet, trifft trotzdem **gelegentlich Verstärkung** ein: 1–3 Fighter, etwa alle 14–26 s, solange der Planet noch Städte hat. Durchbomben ohne Unterbrechung geht also nicht.
+  - Ist der Verteidiger-Bestand vernichtet, trifft trotzdem **gelegentlich Verstärkung** ein: 1–3 Fighter (Hart bis 4, Experte bis 5), etwa alle 14–26 s, solange der Planet noch Städte hat. Durchbomben ohne Unterbrechung geht also nicht.
+- **Flaks** (ab 0.14.5, ab Stufe Normal): Auf jedem Feindplaneten, auch auf den Heimatwelten, stehen Flak-Türme, auf Normal und Fortgeschritten 1, auf Hart 2, auf Experte 3. Ihr Geschützkopf sitzt auf deiner Flughöhe. Jede Flak feuert **alle 90 Sekunden** einen Schuss wie ein grüner Zerstörer. Mehrere Flaks schießen versetzt, auf Experte also etwa alle 30 Sekunden eine. Sie feuern nur, wenn du näher als 450 m bist. Bist du zu ihrem Zeitpunkt weiter weg, entfällt der Schuss, und der Takt bleibt. Vor dem Schuss leuchtet der Kopf 3 Sekunden lang auf. Fliegst du in dieser Zeit aus der Reichweite, verpufft er. Ausweichen und Abschießen des Geschosses mit dem Laser funktionieren wie beim Zerstörer.
+  - **Nur die Ionen-Kanone** zerstört eine Flak, ein Treffer genügt (**1000 Punkte**). Laser prallen ab, Bomben wirken nicht. Hast du eine Flak im Visier, schaltet die automatische Waffenwahl auf die Ionen-Kanone. Erfasst wird eine Flak erst in Reichweite der Ionen-Kanone (760 m), und Fighter nahe dem Fadenkreuz gehen vor. Ohne automatische Waffenwahl ist sie die dritte Stufe von Q/Tab (Laser → Bomben → Ionen-Kanone).
+  - Zerstörte Flaks bleiben zerstört. Der Scanner zeigt die Flaks als orange Dreiecke, zerstörte als graues Kreuz. Hat ein Planet keine Städte mehr, schweigt seine Flak.
 - **Bomben**: Du hast **10 Bomben**, das reicht für etwa einen äußeren Planeten pro Angriff (auf Fortgeschritten für gut die Hälfte). Auf Feindplaneten wechselst du mit **Q / Tab** (Gamepad X) zwischen Bordlaser und Bomben. Im Bombenmodus neigt sich der Blick leicht nach unten. Eine **Aufschlagmarke** am Boden zeigt, wo eine jetzt abgeworfene Bombe einschlägt. Die Bombe fällt ballistisch und fliegt umso weiter, je schneller du fliegst (ca. 55–140 m voraus).
   - Wird die Marke grün, liegt eine Stadt im Trefferkreis: FEUER.
   - **1 Treffer zerstört eine Stadt** und bringt **5000 Punkte**. Ein Fehlwurf ist verloren.
@@ -52,9 +55,9 @@ Am Ende steht immer eine **Auswertung**: bei Sieg, Game Over und vorzeitigem Abb
 Tipps:
 - **Zerstörer**: blau = 2 Treffer, grün = 3, rot = 4. Jeder Treffer nimmt eine Schildschicht weg. Getroffen wird nur die sichtbare Schildblase.
   - Zerstörer schwanken stark hin und her (rote am stärksten). Nicht jeder Schuss sitzt, also dranbleiben. Die plötzlichen Ausweichmanöver vor Ionen-Kugeln gibt es seit 0.12.0 nicht mehr (`destroyer_dodge_chance`).
-- **Flaggschiff**: Nur das rosa Quadrat ist verwundbar, und nur kurz vor dem eigenen Schuss, wenn es weiß-rosa leuchtet (3 Sekunden lang, ab 0.14.4). Die Ionen-Kugel braucht Flugzeit, also leicht vorher feuern! Ab der Stufe Normal hilft dabei kein HUD mehr, nur das Leuchten des Quadrats.
+- **Flaggschiff**: Nur das rosa Quadrat ist verwundbar, und nur kurz vor dem eigenen Schuss, wenn es weiß-rosa leuchtet (3 Sekunden lang, ab 0.14.4). Die Ionen-Kugel braucht Flugzeit, also leicht vorher feuern! Ab der Stufe Normal hilft dabei kein HUD mehr, nur das Leuchten des Quadrats. Ab 0.14.5 erscheint es erst, wenn alle Zerstörer vernichtet sind: 5 Sekunden Pause, 10 Sekunden Laden, 3 Sekunden Trefferfenster, dann der Schuss. Fliehen kann es erst nach diesem Schuss (10 Sekunden später). Ein Trefferfenster ist also sicher.
 - **Ausweichen**: Wer im Moment des Einschlags kräftig lenkt (auf Planeten: schnell fliegt), halbiert die Trefferchance des Gegners. Laser können anfliegende Geschosse auch abschießen.
-- **Taktik**: Kleinere Schwadrone fliegen langsamer. Ein angeschlagenes Schwadron zu verlangsamen kann klüger sein, als es ganz auszulöschen.
+- **Taktik**: Kleinere Schwadrone fliegen langsamer. Ein angeschlagenes Schwadron zu verlangsamen kann klüger sein, als es ganz auszulöschen. Bleibt nur ein Zerstörer übrig (ohne Fighter), fliegt das Schwadron im **Dritteltempo** weiter (ab 0.14.5, bisher: zeitweise Halt).
 
 ## Das zweite Feindsystem Ixmora (Hart und Experte, ab 0.14.0)
 
@@ -66,7 +69,8 @@ Tipps:
 - **Ixmora**: blauer Stern, **4 Planeten**: Heimatwelt **Thurxa** mit 12 Städten, dazu **Ilvesh** (Gletscherwelt), **Gorrakh** (Magmawelt) und **Seyth** (Leuchtwelt) mit je 8–10 Städten, zusammen 36–42 (0.14.0: rund 68). Das Einsatzgebiet hat die normale Größe. Der Rücksprungpunkt nach Helion liegt dort **oben links**.
 - **Tempo**: Auf Hart und Experte fliegen die Schwadrone **in Helion 10 % schneller**, in Vorrhal normal und **in Ixmora 20 % langsamer** zum Sprungpunkt (0.14.0: überall 10 % schneller).
 - **Kein Empfangskomitee.** Verteidiger, Verstärkung, Bomben und Produktion funktionieren wie in Vorrhal. Am Stern Ixmora kann man ebenfalls schnell tanken.
-- **Gemeinsame Grenze**: Beide Feindsysteme teilen sich die Grenze von **6 Schwadronen im Helion-System**. Warten an beiden Sprungpunkten Schwadrone, springt zuerst, wer am längsten wartet. Schwadrone aus Ixmora tauchen in Helion unten rechts auf.
+- **Grenze in Helion**: Die Grenze von **6 Schwadronen im Helion-System** gilt ab 0.14.5 **nur für Schwadrone aus Vorrhal**. Schwadrone aus Ixmora springen immer und zählen nicht mit. Es gibt für sie keine Obergrenze, nur ihre Produktion bremst sie (höchstens 3 gleichzeitig in Ixmora unterwegs). Die Karte zeigt z. B. „4 / 6 +2“: 4 aus Vorrhal, dazu 2 aus Ixmora. Schwadrone aus Ixmora tauchen in Helion unten rechts auf.
+- **Eigene Schiffe** (ab 0.14.5): Ixmora fliegt eigene Modelle, sichelförmige Fighter, Zerstörer mit Sichelbug und ein Flaggschiff, das von einer aufrechten Sichel umrahmt ist. Zerstörerfarbe (Schildstärke) und rosa Quadrat bleiben wie gewohnt. Die Ixmora-Fighter schießen mit einem tieferen, basslastigen Laser.
 - **Q/Tab auf der Karte** blättert durch Helion, Vorrhal und Ixmora (nur Ansicht). Springen kannst du nur im eigenen System.
 - Die Auswertung zeigt, wann Ixmora angriff und wie viele seiner Städte zerbombt wurden.
 
@@ -77,13 +81,14 @@ Die Stufe wählst du unter **Optionen → Schwierigkeit**. Das Titelbild zeigt d
 | Stufe | Schwadrone zu Beginn | Städte je Feindplanet | Besonderheit |
 |---|---|---|---|
 | Kinderspiel | 2 | 6–8, Heimatwelt 12 | weniger Gegnerschaden (75 %), Schwadrone langsamer und seltener (bis 0.12.0 „Leicht“) |
-| Anfänger | 2 | 6–8, Heimatwelt 12 | wie bis 0.12.0 „Normal“ |
-| Normal | 3 | 6–8, Heimatwelt 12 | weniger Kampfinfos (ab 0.14.4, siehe unten) |
-| Fortgeschritten | 4 | 15–17, Heimatwelt 20 | Städte weiter über die Oberfläche verteilt: Radius des Einsatzgebiets 45 % größer; weniger Kampfinfos |
-| Hart (ab 0.14.0) | 4 | Vorrhal 15–17, Heimatwelt 20; Ixmora 8–10, Heimatwelt 12 | wie Fortgeschritten, Schwadrone in Helion 10 % schneller. Kann Vorrhal keine Schwadrone mehr bauen, greift Ixmora an |
-| Experte (ab 0.14.0) | 4 | wie Hart | wie Hart, Ixmora greift aber schon an, sobald in Helion erstmals 60 s lang höchstens ein Schwadron unterwegs ist |
+| Anfänger | 2 | 6–8, Heimatwelt 12 | wie bis 0.12.0 „Normal“; Fighter-Wellen ohne Nummer (ab 0.14.5) |
+| Normal | 3 | 6–8, Heimatwelt 12 | weniger Kampfinfos (ab 0.14.4, siehe unten), keine Wellenansage, 1 Flak je Feindplanet (ab 0.14.5) |
+| Fortgeschritten | 4 | 15–17, Heimatwelt 20 | Städte weiter über die Oberfläche verteilt: Radius des Einsatzgebiets 45 % größer; weniger Kampfinfos; 1 Flak je Feindplanet |
+| Hart (ab 0.14.0) | 4 | Vorrhal 15–17, Heimatwelt 20; Ixmora 8–10, Heimatwelt 12 | wie Fortgeschritten, Schwadrone in Helion 10 % schneller, Fighter-Wellen bis 4, 2 Flaks je Feindplanet. Kann Vorrhal keine Schwadrone mehr bauen, greift Ixmora an |
+| Experte (ab 0.14.0) | 4 | wie Hart | wie Hart, Fighter-Wellen bis 5, 3 Flaks je Feindplanet; Ixmora greift schon an, sobald in Helion erstmals 60 s lang höchstens ein Schwadron unterwegs ist |
 
-- In **allen Stufen** sind jetzt bis zu **6 Schwadrone** gleichzeitig im Helion-System unterwegs (bis 0.12.0: 4).
+- In **allen Stufen** sind bis zu **6 Schwadrone** aus Vorrhal gleichzeitig im Helion-System unterwegs (bis 0.12.0: 4). Dazu kommen auf Hart/Experte die aus Ixmora, ohne Obergrenze (ab 0.14.5).
+- **Wellenansagen** (ab 0.14.5): Auf Kinderspiel wie bisher „WELLE n / m“, auf Anfänger nur „FIGHTER IM ANFLUG“ mit der Anzahl, ab Normal gar keine Ansage mehr (das Warnsignal bleibt). Schalter: `fighter_wave_info`.
 - **Weniger Kampfinfos ab Normal** (ab 0.14.4, also auch Fortgeschritten, Hart und Experte): Im Kampf zeigt das HUD nicht mehr, wie viele Fighter, Zerstörer oder Flaggschiffe die feindliche Einheit hat. Das LAGE-Feld meldet nur „KONTAKT FEIND“, die Banner nennen keine Zahlen. Die Zielmarke und die Randpfeile zeigen keine Zerstörerfarbe mehr, die Farbe sieht man am Schiff selbst. Die Schildkästchen fallen weg, und die Schildblase wird nicht mehr mit jedem Treffer schwächer. Beim Flaggschiff gibt es weder Ladebalken noch „VERWUNDBAR!“ noch die Meldungen „QUADRAT LEUCHTET!“ bzw. „ZU FRÜH!“, nur das Leuchten des Quadrats selbst. Die Stärke eines Schwadrons zeigt weiterhin die **Übersichtskarte**. Schalter: `combat_intel`.
 - Die Nachschub-Bremse richtet sich nach dem **Anteil** zerstörter Städte auf den äußeren Feindplaneten. Bei 28 äußeren Städten wirkt sie wie bisher (+15 % Abstand je Stadt), bei mehr Städten wirkt jede einzelne entsprechend schwächer, bei weniger stärker.
 - Die Stufe gilt für die ganze Partie und lässt sich nur im Hauptmenü ändern. Im Spiel ist sie in den Optionen gesperrt, denn die Punkte zählen für die Highscore-Liste der Stufe, mit der die Partie begann.
@@ -168,7 +173,7 @@ Seit 0.11.0 sitzt du in einem echten 3D-Cockpit. Die Anzeigen leuchten wie bei e
 | Steuern (Planet: drehen, vor, zurück) | Pfeiltasten / WASD | Linker Stick / Steuerkreuz |
 | Feuer | Strg, Enter, F, J, linke Maustaste | A, rechter Trigger |
 | Systemkarte (schließen auch mit Esc bzw. B) | Leertaste, M | Y, Back |
-| Waffe wechseln (bei manueller Waffenwahl; auf Feindplaneten immer: Bordlaser / Bomben) | Q, Tab | X, RB |
+| Waffe wechseln (bei manueller Waffenwahl; auf Feindplaneten immer: Bordlaser / Bomben, ohne automatische Waffenwahl bei stehender Flak auch Ionen-Kanone) | Q, Tab | X, RB |
 | Karte: Ziel wählen / springen | Pfeile, Maus / Enter, Klick | Stick / A |
 | Karte: anderes System ansehen (nur Beobachtung) | Q, Tab | X |
 | Pause | Esc, P | Start |
@@ -261,7 +266,22 @@ Eine Vorlage mit allen Werten schreibt das Spiel beim Start nach `balance_templa
 
 Dort liegen auch `highscores.json` und `settings.cfg`.
 
-Einige Optionen lassen sich auch direkt im Spiel umschalten (Optionen): automatische Waffenwahl, 9/12 Fighter im Orbit, die [VERMUTET]-Regel „Schwadron mit nur einem Zerstörer bleibt zeitweise stehen“, Scanner-Ausrichtung, Randpfeile, Retro-Filter und die Cockpit-Ansicht. Die Schwierigkeit lässt sich nur im Hauptmenü ändern.
+Einige Optionen lassen sich auch direkt im Spiel umschalten (Optionen): automatische Waffenwahl, 9/12 Fighter im Orbit, die Regel „Schwadron mit nur einem Zerstörer fliegt im Dritteltempo“ (bis 0.14.4: „bleibt zeitweise stehen“), Scanner-Ausrichtung, Randpfeile, Retro-Filter und die Cockpit-Ansicht. Die Schwierigkeit lässt sich nur im Hauptmenü ändern.
+
+## Änderungen in Version 0.14.5 – Neues Balancing
+
+- **Schwadrone deutlich langsamer**: Ein normales Schwadron (6–7 Fighter, 2 Zerstörer) braucht vom Sprungpunkt bis Halcyon im Mittel etwa **15 Minuten**, ein kleines (3 Fighter, 1 Zerstörer) etwa **20 Minuten** (bisher 6–12). Auf Hart und Experte sind es 10 % weniger. In den Feindsystemen fliegen sie 80 % langsamer zum Sprungpunkt, in Vorrhal je nach Planet etwa 6–18 Minuten (`squadron_speed_min` 0,58, `squadron_speed_max` 1,56, `enemy_transit_speed_factor` 1,0).
+- **Planeten und Stationen stehen still** (wie im Original). Ihre Lage wird zu Beginn jeder Partie ausgewürfelt. Bei dem neuen Tempo hätten die Schwadrone die kreisenden Planeten sonst kaum noch eingeholt, schon bisher verfolgten kleine Schwadrone äußere Planeten oft endlos (`orbit_motion`).
+- **Nur noch ein Zerstörer**: Das Schwadron bleibt nicht mehr zeitweise stehen, sondern fliegt im **Dritteltempo** weiter (`single_destroyer_slow`, Optionen). Auf der Karte steht „langsam“.
+- **Keine Wellennummern mehr**: Kinderspiel wie bisher. Auf Anfänger zeigt das Banner nur „FIGHTER IM ANFLUG“ mit der Anzahl, ab Normal gibt es für Fighter-Wellen, Verteidiger und Verstärkung gar keine Ansage mehr. Das Warnsignal bleibt (`fighter_wave_info`).
+- **Flaggschiff erst nach den Zerstörern**: Es erscheint 2 Sekunden nach dem letzten Zerstörer (nach „SCHWADRON VERNICHTET“), wartet 5 Sekunden, lädt 10 Sekunden und ist 3 Sekunden verwundbar, dann schießt es. **Fliehen kann es erst nach diesem ersten Schuss** (10 Sekunden später). Bisher kam es mit den Zerstörern und floh 10 Sekunden nach dem letzten, oft ohne Trefferfenster (`flagship_spawn_delay`, `flagship_first_cooldown`).
+- **Ixmora ohne Schwadronsgrenze** (Hart/Experte): Die Grenze von 6 Schwadronen in Helion zählt nur noch Vorrhal. Schwadrone aus Ixmora springen immer ein, nur ihre Produktion bremst sie. Die Karte zeigt z. B. „4 / 6 +2“ (`second_system_unlimited`).
+- **Fighter auf Planeten schneller als das eigene Schiff**: 75 m/s statt 46 m/s (eigenes Schiff 60 m/s). Sie rechnen deinen Flug mit ein und halten sich vor deinem Bug, auch bei Vollgas: im Test 96 % der Zeit vor dem Schiff und im Feuerkegel (`planet_fighter_speed`). Auf Feindplaneten lassen sie sich also nicht mehr einfach abhängen.
+- **Flaks auf allen Feindplaneten** (auch auf den Heimatwelten): Normal und Fortgeschritten 1, Hart 2, Experte 3. Hohe Türme, deren Geschützkopf auf Flughöhe sitzt. Jede feuert alle 90 Sekunden einen Schuss wie ein grüner Zerstörer, mehrere versetzt, und nur, wenn du näher als 450 m bist. Vor dem Schuss leuchtet der Kopf 3 Sekunden lang auf. Nur die **Ionen-Kanone** zerstört sie (ein Treffer, **1000 Punkte**), Laser prallen ab, Bomben wirken nicht. Zerstört bleiben sie zerstört. Scanner (orange Dreiecke), LAGE-Feld und Auswertung zeigen sie an. Die automatische Waffenwahl nimmt die Ionen-Kanone, sobald eine Flak im Visier ist, ohne sie ist die Ionen-Kanone die dritte Stufe von Q/Tab. Die Türme sind fest, das Schiff gleitet an ihnen vorbei (`flak_count`, `flak_interval`, `flak_range` …).
+- **Mehr Fighter je Welle**: Hart bis 4, Experte bis 5, in allen Kämpfen, auch Empfangskomitee, Planetenverteidiger und Verstärkung (`fighters_per_wave`, `enemy_reinforce_max`).
+- **Eigene Schiffe für Ixmora**: sichelförmige Fighter (Klinge mit nach vorn gerichteten Hörnern, Kapsel hinten in der Mitte), Zerstörer mit Sichelbug und Rückenflosse und ein Flaggschiff, das von vorn gesehen von einer aufrechten Mondsichel umrahmt ist. Alles eigene Entwürfe aus `tools/blender/model_ixmora.py`. Die Schildfarben der Zerstörer und das rosa Quadrat des Flaggschiffs bleiben. Leuchtfarbe kalt blau-violett.
+- **Basslastiger Laser für Ixmora-Fighter**: tiefer Sweep mit Sub-Stoß (Klangschwerpunkt ~280 Hz statt ~1500 Hz), mit genug Mitten für kleine Lautsprecher wie die des Steam Deck (`enemy_shot_fighter_ix.wav`). Die Vorrhal-Fighter klingen wie bisher.
+- Der Testfahrer (`--autoplay`) lässt Flaks stehen. Die Messungen zeigen damit den ungünstigsten Fall.
 
 ## Änderungen in Version 0.14.4 – Diverse Überarbeitungen
 
@@ -417,6 +437,7 @@ Einige Optionen lassen sich auch direkt im Spiel umschalten (Optionen): automati
 ## Stand / offene Punkte
 
 - **Militär-Rang und Siegbonus** folgen nach deinen Tests. Vorgesehen ist `bonus_victory` in `config.gd`, derzeit 0.
+- **Messung 0.14.5** (Testfahrer, der die Flaks stehen lässt, also ungünstigster Fall): Alle Partien gewonnen. Normal nach 11 Minuten ohne Stadtverlust, Fortgeschritten nach 23 Minuten (19 Städte verloren, bisher 46), Hart nach 37–40 Minuten (30–35 verloren, bisher 50), Experte nach 35 und 51 Minuten (30 bzw. 44 verloren, bisher 76). Die erste eigene Stadt fiel frühestens nach 8 Minuten (bisher 5). Bomben: 95–100 % Treffer. Drei von 16 beschleunigten Läufen stürzten am bekannten Engine-Fehler im Audio-Mischthread ab, alle während der Rechner mit weiteren Tests überlastet war. Ohne Nebenlast liefen die Wiederholungen durch.
 - **Messung 0.14.4** (8 Partien mit dem Testfahrer, alle Stufen): Alle gewonnen. Kinderspiel nach 13, Anfänger nach 15, Normal nach 10 und 11 (vorsichtig 24), Fortgeschritten nach 26, Hart nach 49, Experte nach 56 Minuten. Die erste eigene Stadt fiel frühestens nach 4:44 Minuten (Experte), auf Normal nach 9:22 oder gar nicht. Bomben auf dem neuen Gelände: 98–100 % Treffer. Das Flaggschiff lädt 10 s, ist 3 s verwundbar und pausiert 14 s (Takt 27 s wie bisher).
 - **Messung 0.14.2** (Kontrolle nach der Umstellung auf besetzbare Stationen, 6 Partien): Alle gewonnen. Hart mit Angriff nach 40 und 46 Minuten (28 bzw. 56 von ~80 Städten verloren), Experte mit Angriff nach 53 (68 verloren), Experte ungeduldig nach 103 (43 verloren), Fortgeschritten mit Angriff nach 27, Anfänger nach 13 Minuten. In 2 Partien wurden insgesamt 3 Stationen besetzt. Der Testfahrer befreite sie jeweils nach 35 Sekunden bis 2½ Minuten. Zerstört wurde keine Station.
 - **Messung 0.14.1** (Hart und Experte nach der Entschärfung; Experte mit dem Auslöser „60 s, höchstens ein Schwadron“), sonst wie bei 0.14.0. Spielzeit bis zum Sieg in Minuten:
@@ -470,6 +491,7 @@ scripts/autoload/config.gd    ZENTRALE SPIELWERTE
 scripts/autoload/game_state.gd  Strategische Simulation (Planeten, Schwadrone, Städte, Energie, Punkte)
 scripts/main.gd               Zustände, Karte, Sprünge, Pause, Testtasten
 scripts/combat/               Weltraum-/Planetenkampf, Fighter, Zerstörer, Flaggschiff, Projektile
+scripts/combat/flak.gd        Flak-Türme auf Feindplaneten (0.14.5)
 scripts/map/map_screen.gd     Systemkarte
 scripts/hud/cockpit_hud.gd    Cockpit-Ansicht: Head-Up-Display auf dem Combiner-Glas, Helmanzeige
 scripts/hud/cockpit_rig.gd    3D-Cockpit (Konsole, Kanzel, Combiner-Glas, Warnlampen, Nachfedern)
@@ -480,6 +502,7 @@ shaders/                      Himmel, Planeten, Boden, Schilde, Explosionen, Hyp
 assets/                       Modelle (glb), Texturen, Audio, Schriften (OFL)
 tools/                        Generatoren: Blender-Modelle, Texturen, Klangsynthese/Komposition
 tools/textures/gen_alien2_planets.py, gen_sky_enemy2.py, gen_map_bg_enemy2.py   Ixmora (0.14.0): Planeten, Himmel, Karte
+tools/blender/model_ixmora.py Ixmora-Schiffe (0.14.5): Sichel-Fighter, Zerstörer, Flaggschiff
 ```
 
 Schriften: Orbitron, Rajdhani, Share Tech Mono (SIL Open Font License, siehe `assets/fonts/`).

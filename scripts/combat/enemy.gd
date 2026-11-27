@@ -3,7 +3,7 @@ extends Node3D
 ## Basisklasse aller Gegner. Positionen liegen relativ zum Spieler (Kamera) – die Darstellung
 ## ist echtes 3D, die Spiellogik entspricht der Pseudo-3D-Vorgabe (x, y, Tiefe relativ zum Spieler).
 
-enum Kind { FIGHTER, DESTROYER, FLAGSHIP }
+enum Kind { FIGHTER, DESTROYER, FLAGSHIP, FLAK }   ## FLAK [0.14.5]: Bodenturm auf Feindplaneten
 
 var kind := Kind.FIGHTER
 var combat: CombatBase
@@ -17,9 +17,13 @@ var display_name := "FIGHTER"
 var _hit_flash := 0.0
 
 
+var ixmora := false   ## [0.14.5] Schiff aus dem zweiten Feindsystem: eigene Modelle (Sichelform) und Bass-Laser
+
+
 func setup(c: CombatBase, sq: SquadronData) -> void:
 	combat = c
 	squadron = sq
+	ixmora = sq != null and sq.from_system == 2
 
 
 ## Strecken-Treffertest. Rückgabe leer = kein Treffer, sonst {point, part}.

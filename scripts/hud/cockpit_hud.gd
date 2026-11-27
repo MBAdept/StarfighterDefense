@@ -800,7 +800,7 @@ func _draw_offscreen(vp: Vector2) -> void:
 	var items := []
 	if Config.offscreen_indicators:
 		for e in combat.enemies:
-			if is_instance_valid(e) and e.alive:
+			if is_instance_valid(e) and e.alive and e.kind != Enemy.Kind.FLAK:   # Flaks stehen im Scanner
 				items.append({"w": e.global_position, "col": intel_color(e), "big": e.kind != Enemy.Kind.FIGHTER, "inc": false})
 	for s in combat.shots.incoming_heavy():
 		items.append({"w": s.pos, "col": UITheme.RED, "big": true, "inc": true})

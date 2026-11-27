@@ -55,7 +55,7 @@ func _ready() -> void:
 	_check(grid, "Planetenscanner dreht mit Flugrichtung", "scanner_heading_up")
 	_section(grid, "SPIEL")
 	_choice(grid, "Orbit-Start: Fighter", "orbit_fighters", ["9 Fighter", "12 Fighter"], [9, 12])
-	_check(grid, "Schwadron mit nur 1 Zerstörer stoppt zeitweise (vermutet)", "single_destroyer_stops")
+	_check(grid, "Schwadron mit nur 1 Zerstörer fliegt im Dritteltempo", "single_destroyer_slow")
 	var dvals := []
 	for i in Config.DIFFICULTY_LEVELS.size():
 		dvals.append(i)

@@ -46,7 +46,7 @@ func _ready() -> void:
 	var c: int = data.color
 	hud_color = UITheme.DESTROYER_COLORS[c]
 	display_name = "ZERSTÖRER"   # Farbe wird nicht genannt – sie zeigt sich an der Schildfarbe
-	model = Assets.model("destroyer")
+	model = Assets.model("ix_destroyer" if ixmora else "destroyer")   # [0.14.5] Ixmora: Sichelbug
 	model.scale = Vector3.ONE * Config.destroyer_size_scale
 	add_child(model)
 	Assets.tint(model, "Accent", hud_color, 3.5)

@@ -21,6 +21,16 @@ var system := 0                 ## 0 = Helion, 1 = Vorrhal, 2 = zweites Feindsys
 var defenders := 0              ## verbleibende Verteidiger-Fighter (keine Regeneration)
 var area_radius := 0.0          ## Einsatzgebiet (m); 0 = Config.planet_area_radius (Vorrhal: × enemy_planet_area_factor, Ixmora: × second_planet_area_factor)
 var defenders_initial := 0
+var flak_pos: Array = []        ## [0.14.5] Vector2 (m) – Lage der Flaks im Einsatzgebiet (nur Feindplaneten)
+var flak_alive: Array = []      ## bool je Flak – zerstörte bleiben zerstört
+
+
+func alive_flaks() -> int:
+	var n := 0
+	for a in flak_alive:
+		if a:
+			n += 1
+	return n
 
 
 func alive_cities() -> int:

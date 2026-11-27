@@ -248,6 +248,11 @@ func _update_targeting() -> void:
 		if to.dot(-camera.global_transform.basis.z) <= 0.0:
 			continue
 		var err: float = e.aim_error_deg()
+		if e.kind == Enemy.Kind.FLAK:
+			# [0.14.5] Fighter nahe dem Fadenkreuz gehen vor; Flaks außer Reichweite der Ionen-Kanone nie als Ziel
+			if e.distance_to_player() > Config.ion_range:
+				continue
+			err += 2.0
 		if e.kind == Enemy.Kind.FLAGSHIP:
 			# beim Flaggschiff zählt das Quadrat
 			var wp: Vector3 = e.weak_point_pos()
@@ -288,8 +293,12 @@ func drop_bomb() -> void:
 ## [FREI, Vorschlag automatisch] Waffe passend zum anvisierten Gegnertyp.
 func _select_weapon() -> void:
 	if bombs_allowed():
-		# [Vorgabe] über Feindplaneten wird manuell zwischen Bordlaser und Bomben gewechselt (Q/Tab/X)
+		# [Vorgabe] über Feindplaneten wird manuell zwischen Bordlaser und Bomben gewechselt (Q/Tab/X).
+		# [Vorgabe 0.14.5] Flaks: Ist eine im Visier, nimmt die automatische Waffenwahl die Ionen-Kanone; ohne sie
+		# ist die Ionen-Kanone die dritte Stufe beim Umschalten (solange dort eine Flak steht).
 		var wb := Weapon.BOMB if weapon_manual == Weapon.BOMB else Weapon.LASER
+		if wb == Weapon.LASER and (weapon_manual == Weapon.ION or (Config.auto_weapon_switch and aim_target is Flak)):
+			wb = Weapon.ION
 		if wb != weapon:
 			weapon = wb
 			hud.on_weapon_changed()
@@ -362,8 +371,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if dying or victory_mode:
 		return
 	if event.is_action_pressed("switch_weapon") and bombs_allowed():
-		weapon_manual = Weapon.LASER if weapon == Weapon.BOMB else Weapon.BOMB
+		if weapon_manual == Weapon.BOMB:
+			# [0.14.5] ohne automatische Waffenwahl: Bomben → Ionen-Kanone (nur mit stehender Flak) → Bordlaser
+			weapon_manual = Weapon.ION if (not Config.auto_weapon_switch and has_enemy_kind(Enemy.Kind.FLAK)) else Weapon.LASER
+		else:
+			weapon_manual = Weapon.BOMB if weapon_manual == Weapon.LASER else Weapon.LASER
 		_select_weapon()
+		if weapon == Weapon.ION:
+			Audio.ui("ui_select")
+			hud.show_message("IONEN-KANONE", "Gegen die Flak – ein Treffer genügt", 1.6, UITheme.CYAN, true)
+			return
 		var snd := "weapon_bombs" if weapon == Weapon.BOMB else "weapon_laser"
 		if Audio.has_sound(snd):
 			Audio.sfx(snd, -2.0, 1.0, 0.0, "UI")
@@ -582,7 +599,14 @@ func on_enemy_destroyed(e: Enemy) -> void:
 			hud.add_popup(e.global_position, "+%d" % int(Config.by_color(Config.destroyer_points, d.data.color)), HudBase.intel_color(d))
 		Enemy.Kind.FLAGSHIP:
 			hud.add_popup(e.global_position, "+%d" % Config.flagship_points, UITheme.PINK)
+		Enemy.Kind.FLAK:
+			hud.add_popup(e.global_position, "+%d" % Config.flak_points, HudBase.intel_color(e))
 	_on_enemy_removed(e)
+
+
+## [0.14.5] Laser prallt an einer Flak ab (höchstens alle paar Sekunden gemeldet).
+func on_flak_deflect(_f: Flak) -> void:
+	pass
 
 
 func _on_enemy_removed(_e: Enemy) -> void:
@@ -666,6 +690,9 @@ func play_victory_sequence(cb: Callable) -> void:
 	hint_text = "Auswertung folgt …"
 	# verbliebene Gegner ziehen sich zurück (ohne Punkte/Statistik)
 	for e in enemies.duplicate():
+		if e is Flak:
+			(e as Flak).shut_down()   # [0.14.5] Flaks schalten ab und bleiben stehen
+			continue
 		if is_instance_valid(e) and e.alive:
 			e.alive = false
 			Effects.warp_in(fx_root, e.global_position, 6.0 if e.kind == Enemy.Kind.FIGHTER else 20.0, Color(1.0, 0.4, 0.6))

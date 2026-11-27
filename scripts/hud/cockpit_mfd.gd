@@ -204,6 +204,8 @@ func _draw_scanner() -> void:
 		else:
 			draw_circle(c + p, 4.2, Color(0.55, 1.0, 1.0), true, -1.0, true)
 			draw_circle(c + p, 7.5, Color(UITheme.CYAN, 0.2), true, -1.0, true)
+	if pc.enemy_mode:
+		HudBase.draw_scanner_flaks(self, pc, c, r, func(w: Vector2) -> Vector2: return _scan(w, center_world, yaw, heading_up, sc))
 	if pc.enemy_mode and pc.weapon == CombatBase.Weapon.BOMB:
 		var ip := _scan(Vector2(pc.impact_point.x, pc.impact_point.z), center_world, yaw, heading_up, sc)
 		if ip.length() < r - 2.0:

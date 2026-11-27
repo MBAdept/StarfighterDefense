@@ -8,7 +8,7 @@ const PATH := "user://settings.cfg"
 const QUALITY_NAMES := ["Hoch", "Mittel", "Niedrig"]
 const SAVED_KEYS := ["master_volume", "music_volume", "sfx_volume", "fullscreen", "vsync", "retro_filter",
 	"cockpit_view", "screen_shake", "invert_y", "auto_weapon", "offscreen_indicators", "scanner_heading_up",
-	"orbit_fighters", "single_destroyer_stops", "difficulty", "quality"]
+	"orbit_fighters", "single_destroyer_slow", "difficulty", "quality"]
 
 # Audio (0..1)
 var master_volume := 0.9
@@ -28,7 +28,7 @@ var auto_weapon := true
 var offscreen_indicators := true
 var scanner_heading_up := true
 var orbit_fighters := 9                 ## [ORIGINAL] 9 oder 12
-var single_destroyer_stops := true      ## [VERMUTET] abschaltbar
+var single_destroyer_slow := true       ## [Vorgabe 0.14.5] abschaltbar (bis 0.14.4: single_destroyer_stops)
 var difficulty := 1
 
 
@@ -40,7 +40,7 @@ func _ready() -> void:
 	offscreen_indicators = Config.offscreen_indicators
 	scanner_heading_up = Config.scanner_heading_up
 	orbit_fighters = Config.orbit_fighter_count
-	single_destroyer_stops = Config.single_destroyer_stops
+	single_destroyer_slow = Config.single_destroyer_slow
 	load_settings()
 	apply()
 
@@ -82,7 +82,7 @@ func apply() -> void:
 	Config.offscreen_indicators = offscreen_indicators
 	Config.scanner_heading_up = scanner_heading_up
 	Config.orbit_fighter_count = orbit_fighters
-	Config.single_destroyer_stops = single_destroyer_stops
+	Config.single_destroyer_slow = single_destroyer_slow
 	difficulty = clampi(difficulty, 0, Config.DIFFICULTY_LEVELS.size() - 1)
 	# die Stufe gilt für die ganze Partie (eigene Highscore-Liste): mitten im Spiel erst ab der nächsten Partie
 	if not GameState.in_game:

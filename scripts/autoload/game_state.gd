@@ -204,7 +204,7 @@ func new_game() -> void:
 		"enemy_cities": 0, "bombs_dropped": 0, "bombs_hit": 0, "enemy_jumps": 0, "receptions": 0,
 		"enemy_squadrons_intercepted": 0, "star_visits": 0, "star_energy": 0.0,
 		"damages": 0, "repairs": 0, "damage_kinds": {}, "enemy2_cities": 0, "stations_occupied": 0,
-		"points": {"fighters": 0, "destroyers": 0, "flagships": 0, "enemy_cities": 0, "bonus": 0}}
+		"flaks": 0, "points": {"fighters": 0, "destroyers": 0, "flagships": 0, "enemy_cities": 0, "flaks": 0, "bonus": 0}}
 	_create_planets()
 	_create_stations()
 	_create_enemy_planets()
@@ -313,7 +313,64 @@ func _create_enemy_system(sys: int, defs: Array, city_names: Array, out: Array) 
 		_layout_cities(p, n, city_names)
 		p.defenders = Config.enemy_home_defenders if p.is_home else rng.randi_range(Config.enemy_defenders_min, Config.enemy_defenders_max)
 		p.defenders_initial = p.defenders
+		_layout_flaks(p, Config.flak_count)
 		out.append(p)
+
+
+## [Vorgabe 0.14.5] Flaks im Einsatzgebiet verteilen: abseits der Städte (flak_city_clearance), untereinander weit
+## auseinander (flak_spacing, bei Platzmangel kleiner). Eigener Zufall aus dem Planeten-Seed, damit Städte und
+## Verteidiger unverändert bleiben.
+func _layout_flaks(p: PlanetData, n: int) -> void:
+	p.flak_pos.clear()
+	p.flak_alive.clear()
+	if n <= 0:
+		return
+	var lr := RandomNumberGenerator.new()
+	lr.seed = p.seed + 9173
+	var area := p.area() * 0.8
+	var spacing := Config.flak_spacing * p.area() / Config.planet_area_radius
+	var clearance := Config.flak_city_clearance
+	var tries := 0
+	while p.flak_pos.size() < n and tries < 6000:
+		tries += 1
+		var a := lr.randf() * TAU
+		var r := lerpf(0.2, 1.0, sqrt(lr.randf())) * area
+		var pos := Vector2(cos(a), sin(a)) * r
+		var ok := true
+		for c in p.city_pos:
+			if (c as Vector2).distance_to(pos) < clearance:
+				ok = false
+				break
+		if ok:
+			for q in p.flak_pos:
+				if (q as Vector2).distance_to(pos) < spacing:
+					ok = false
+					break
+		if ok:
+			p.flak_pos.append(pos)
+			p.flak_alive.append(true)
+		if tries % 600 == 0:
+			spacing *= 0.85
+			clearance = maxf(clearance * 0.92, 60.0)
+
+
+## [0.14.5] Flaks aller Feindplaneten (beide Systeme) – für die Auswertung.
+func total_flaks() -> int:
+	var n := 0
+	for p in enemy_planets + enemy2_planets:
+		n += p.flak_pos.size()
+	return n
+
+
+## [Vorgabe 0.14.5] Flak mit der Ionen-Kanone zerstört.
+func on_flak_destroyed(p: PlanetData, idx: int) -> void:
+	if idx < 0 or idx >= p.flak_alive.size() or not p.flak_alive[idx]:
+		return
+	p.flak_alive[idx] = false
+	stats.flaks = int(stats.get("flaks", 0)) + 1
+	add_score(Config.flak_points, "Flak zerstört", "flaks")
+	var left := p.alive_flaks()
+	log_event("%s: Flak zerstört%s" % [p.name, (" – noch %d" % left) if left > 0 else " – keine Flak mehr"], Sev.GOOD)
 
 
 func _create_stations() -> void:
@@ -358,13 +415,15 @@ func _process(delta: float) -> void:
 	if new_level > level:
 		level = new_level
 		log_event("Der Feind verstärkt seine Angriffe (Stufe %d)." % (level + 1), Sev.WARN)
-	for p in planets:
-		p.angle = wrapf(p.angle + p.angular_speed * dt, 0.0, TAU)
-	for s in stations:
-		if not s.destroyed:
-			s.angle = wrapf(s.angle + s.angular_speed * dt, 0.0, TAU)
-	for ep in enemy_planets + enemy2_planets:
-		ep.angle = wrapf(ep.angle + ep.angular_speed * dt, 0.0, TAU)
+	# [Vorgabe 0.14.5] Planeten und Stationen stehen still (wie im Original) – bis 0.14.4 kreisten sie
+	if Config.orbit_motion:
+		for p in planets:
+			p.angle = wrapf(p.angle + p.angular_speed * dt, 0.0, TAU)
+		for s in stations:
+			if not s.destroyed:
+				s.angle = wrapf(s.angle + s.angular_speed * dt, 0.0, TAU)
+		for ep in enemy_planets + enemy2_planets:
+			ep.angle = wrapf(ep.angle + ep.angular_speed * dt, 0.0, TAU)
 	_update_star(delta)   # Stern in Echtzeit (wie das Tanken an Stationen), unabhängig von time_scale (F7)
 	if game_over:
 		return
@@ -537,12 +596,10 @@ func enemy_squadron_speed(sq: SquadronData) -> float:
 	return _base_speed(sq) * f
 
 
-## [Vorgabe 0.14.0] Beide Feindsysteme teilen sich die Grenze max_squadrons in Helion: Schwadrone an den Sprungpunkten
-## springen in der Reihenfolge ihrer Ankunft, sobald dort Platz ist – egal aus welchem System (im Kampf mit dem
-## Spieler warten sie).
+## [Vorgabe 0.14.0] Schwadrone an den Sprungpunkten springen in der Reihenfolge ihrer Ankunft, sobald in Helion Platz
+## ist (im Kampf mit dem Spieler warten sie). [Vorgabe 0.14.5] Die Grenze max_squadrons zählt nur Schwadrone aus
+## Vorrhal – die aus Ixmora springen immer (second_system_unlimited).
 func _update_transfers() -> void:
-	if squadrons.size() >= Config.max_squadrons:
-		return
 	var waiting := []
 	for esq in enemy_squadrons + enemy2_squadrons:
 		if esq.state == SquadronData.State.WAITING and not is_player_at_squadron(esq):
@@ -554,9 +611,27 @@ func _update_transfers() -> void:
 	if not enemy2_planets.is_empty():
 		waiting.sort_custom(func(a, b): return a.wait_since < b.wait_since or (a.wait_since == b.wait_since and a.id < b.id))
 	for esq in waiting:
-		if squadrons.size() >= Config.max_squadrons:
-			break
-		_transfer(esq)
+		if is_unlimited_squadron(esq) or limited_squadron_count() < Config.max_squadrons:
+			_transfer(esq)
+
+
+## [Vorgabe 0.14.5] Zählt ein Schwadron nicht zur Grenze max_squadrons in Helion? (Ixmora auf Hart/Experte)
+func is_unlimited_squadron(sq: SquadronData) -> bool:
+	return Config.second_system_unlimited and sq.from_system == 2
+
+
+## Schwadrone in Helion, die zur Grenze max_squadrons zählen (ohne die aus Ixmora, siehe is_unlimited_squadron).
+func limited_squadron_count() -> int:
+	var n := 0
+	for sq in squadrons:
+		if not is_unlimited_squadron(sq):
+			n += 1
+	return n
+
+
+## Schwadrone aus Ixmora in Helion, die nicht zur Grenze zählen (Anzeige).
+func unlimited_squadron_count() -> int:
+	return squadrons.size() - limited_squadron_count()
 
 
 ## Schwadron am Sprungpunkt eines Feindsystems springt ins Helion-System (Ankunft am Sprungpunkt dieses Systems).
@@ -565,7 +640,6 @@ func _transfer(sq: SquadronData) -> void:
 	sq.system = 0
 	sq.state = SquadronData.State.TRANSIT
 	sq.map_pos = helion_gate(sq.from_system)
-	sq.stop_clock = 0.0
 	sq.wait_since = -1.0
 	_choose_target(sq)
 	squadrons.append(sq)
@@ -686,11 +760,6 @@ func _update_squadron(sq: SquadronData, dt: float) -> void:
 				return   # im Kampf mit dem Spieler: Schwadron hält an
 			if not _target_valid(sq):
 				_choose_target(sq)
-			if is_squadron_stopped(sq):
-				sq.stop_clock += dt
-				return
-			if Config.single_destroyer_stops and sq.fighters == 0 and sq.destroyers.size() == 1:
-				sq.stop_clock += dt
 			var tp := squadron_target_pos(sq)
 			var to := tp - sq.map_pos
 			var dist := to.length()
@@ -726,20 +795,19 @@ func _update_squadron(sq: SquadronData, dt: float) -> void:
 					_occupy_station(s)
 
 
-## [VERMUTET] Nur noch ein Zerstörer (und keine Fighter): Schwadron bleibt zeitweise stehen.
-func is_squadron_stopped(sq: SquadronData) -> bool:
-	if not Config.single_destroyer_stops or sq.state != SquadronData.State.TRANSIT or sq.system != 0:
-		return false
-	if sq.fighters > 0 or sq.destroyers.size() != 1:
-		return false
-	var cycle := Config.single_destroyer_stop_time + Config.single_destroyer_move_time
-	return fmod(sq.stop_clock, cycle) < Config.single_destroyer_stop_time
+## [Vorgabe 0.14.5] Nur noch ein Zerstörer (und keine Fighter): Das Schwadron fliegt in Helion im Dritteltempo
+## (bis 0.14.4 blieb es zeitweise stehen).
+func is_squadron_slowed(sq: SquadronData) -> bool:
+	return Config.single_destroyer_slow and sq.system == 0 and sq.fighters <= 0 and sq.destroyers.size() == 1
 
 
 ## [ORIGINAL] Je kleiner das Schwadron, desto langsamer. Im Heimatsystem × squadron_speed_home_factor,
 ## [Vorgabe 0.14.1] × squadron_speed_factor (Hart/Experte +10 % – nur hier in Helion).
 func squadron_speed(sq: SquadronData) -> float:
-	return _base_speed(sq) * Config.squadron_speed_home_factor * Config.squadron_speed_factor
+	var v := _base_speed(sq) * Config.squadron_speed_home_factor * Config.squadron_speed_factor
+	if is_squadron_slowed(sq):
+		v *= Config.single_destroyer_speed_factor
+	return v
 
 
 ## Grundtempo nach Stärke. Die Fighter zählen ohne squadron_fighter_factor, damit die größeren Schwadrone
@@ -1285,7 +1353,7 @@ func _log_evaluation() -> void:
 		"datum": "%04d-%02d-%02d %02d:%02d" % [d.year, d.month, d.day, d.hour, d.minute],
 		"ende": end_kind, "grund": game_over_reason, "punkte": score,
 		"fighter": stats.get("fighters", 0), "zerstoerer": stats.get("destroyers", 0),
-		"flaggschiffe": stats.get("flagships", 0), "feindstaedte": stats.get("enemy_cities", 0),
+		"flaggschiffe": stats.get("flagships", 0), "feindstaedte": stats.get("enemy_cities", 0), "flaks": stats.get("flaks", 0),
 		"eigene_staedte_verloren": stats.get("cities_lost", 0), "spielzeit_s": int(play_time),
 		"stufe": level + 1, "schwierigkeit": difficulty_key, "schwadrone": stats.get("squadrons", 0),
 		"abgefangen_im_feindsystem": stats.get("enemy_squadrons_intercepted", 0),

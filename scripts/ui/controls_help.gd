@@ -33,7 +33,7 @@ func _ready() -> void:
 		["Steuern (Planet: drehen / vor / zurück)", "Pfeiltasten / W A S D", "Linker Stick / Steuerkreuz"],
 		["Feuer", "Strg / Enter / F / J / Maus", "A / rechter Trigger"],
 		["Übersichtskarte", "Leertaste / M", "Y / Back"],
-		["Waffe wechseln (Auto aus; Feindplanet: Laser / Bomben)", "Q / Tab", "X / RB"],
+		["Waffe wechseln (Auto aus; Feindplanet: Laser / Bomben, bei Flak auch Ionen)", "Q / Tab", "X / RB"],
 		["Karte: anderes System ansehen", "Q / Tab", "X"],
 		["Karte: Ziel wählen", "Pfeile / Maus / E / Bild↑↓", "Stick / LB / RB"],
 		["Karte: Springen", "Enter / Strg / Klick", "A"],
