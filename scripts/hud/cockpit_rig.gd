@@ -703,9 +703,11 @@ func _mfd(page: int, px: Vector2i, sx: float, sy: float, hw: float, hh: float, p
 # ---------------------------------------------------------------------------------------------
 #  Warnlampen (Annunciator) links und rechts auf der Instrumententafel
 # ---------------------------------------------------------------------------------------------
+## [0.14.6] Untere Reihe links = Waffenwahl: LASER, IONEN, BOMBEN – es leuchtet die gewählte Waffe (bis 0.14.5 zeigte
+## IONEN die Ladebereitschaft auch bei gewählten Bomben, BOMBEN saß rechts). ZIEL sitzt dafür rechts oben.
 const LAMPS_L := [["TREFFER", "hit"], ["ENERGIE", "energy"], ["GESCHOSS", "incoming"],
-	["ZIEL", "lock"], ["IONEN", "ion"], ["LASER", "laser"]]
-const LAMPS_R := [["BOMBEN", "bombs"], ["ANDOCKEN", "dock"], ["DATENLINK", "link"],
+	["LASER", "laser"], ["IONEN", "ion"], ["BOMBEN", "bombs"]]
+const LAMPS_R := [["ZIEL", "lock"], ["ANDOCKEN", "dock"], ["DATENLINK", "link"],
 	["SENSOREN", "sensors"], ["AUTO", "auto"], ["KARTE", "map"]]
 
 
@@ -760,17 +762,16 @@ func _update_lamps() -> void:
 				if combat.locked and combat.fire_enabled:
 					on = UITheme.GREEN
 			"ion":
-				if combat.ion_charge() >= 1.0:
-					on = UITheme.GREEN
-				elif blink:
-					on = UITheme.AMBER
+				# gewählt: grün = bereit, bernstein = lädt nach
+				if combat.weapon == CombatBase.Weapon.ION and combat.fire_enabled:
+					on = UITheme.GREEN if combat.ion_charge() >= 1.0 else UITheme.AMBER
 			"laser":
 				if combat.weapon == CombatBase.Weapon.LASER and combat.fire_enabled:
 					on = UITheme.CYAN
 			"bombs":
 				if GameState.has_damage("bombs"):
 					on = UITheme.RED   # Systemschaden: Bombenschacht klemmt (Dauerlicht)
-				elif combat.bombs_allowed():
+				elif combat.weapon == CombatBase.Weapon.BOMB and combat.fire_enabled:
 					on = UITheme.AMBER if GameState.bombs > 0 else (UITheme.RED if blink else Color(0, 0, 0, 0))
 			"dock":
 				if combat is SpaceCombat and (combat as SpaceCombat).is_docking():

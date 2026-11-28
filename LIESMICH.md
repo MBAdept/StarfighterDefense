@@ -159,7 +159,8 @@ Seit 0.11.0 sitzt du in einem echten 3D-Cockpit. Die Anzeigen leuchten wie bei e
   - Spalte rechts: Meldungen der Systemkarte
 - **Konsole**:
   - drei Bildschirme: NAV links, in der Mitte der **Planetenscanner** bzw. Andocken/Tanken bzw. Waffenstatus, DATENLINK rechts
-  - Warnlampen, z. B. TREFFER, ENERGIE, GESCHOSS, ZIEL, BOMBEN, ANDOCKEN, SENSOREN. SENSOREN leuchtet auf Planeten grün (Scanner aktiv). Dauerhaft rot leuchtende BOMBEN, SENSOREN oder DATENLINK melden einen Systemschaden. Blinkt BOMBEN rot, sind die Bomben alle.
+  - Warnlampen, z. B. TREFFER, ENERGIE, GESCHOSS, ZIEL, ANDOCKEN, SENSOREN. SENSOREN leuchtet auf Planeten grün (Scanner aktiv). Dauerhaft rot leuchtende BOMBEN, SENSOREN oder DATENLINK melden einen Systemschaden.
+  - Unten links zeigt die Reihe **LASER · IONEN · BOMBEN** die gewählte Waffe (ab 0.14.6): LASER cyan, IONEN grün (bereit) bzw. bernstein (lädt nach), BOMBEN bernstein. Blinkt BOMBEN rot, sind die Bomben alle.
 - **Bewegung**: Bei Drehungen federt das Cockpit leicht nach, bei Treffern wackelt es und das Licht glimmt rot auf. Die Zielsymbolik bleibt dabei immer deckungsgleich mit der Welt.
 - **Einstellungen**:
   - **Optionen → „Cockpit mit Head-Up-Display“** schaltet auf die bisherige flache Anzeige zurück, auch mitten im Kampf.
@@ -267,6 +268,10 @@ Eine Vorlage mit allen Werten schreibt das Spiel beim Start nach `balance_templa
 Dort liegen auch `highscores.json` und `settings.cfg`.
 
 Einige Optionen lassen sich auch direkt im Spiel umschalten (Optionen): automatische Waffenwahl, 9/12 Fighter im Orbit, die Regel „Schwadron mit nur einem Zerstörer fliegt im Dritteltempo“ (bis 0.14.4: „bleibt zeitweise stehen“), Scanner-Ausrichtung, Randpfeile, Retro-Filter und die Cockpit-Ansicht. Die Schwierigkeit lässt sich nur im Hauptmenü ändern.
+
+## Änderungen in Version 0.14.6 – Cockpit-Anzeige
+
+- **Waffenlampen im Cockpit**: Die untere Lampenreihe links zeigt jetzt **LASER · IONEN · BOMBEN**, und es leuchtet immer die gewählte Waffe. Bisher gab es dort nur IONEN und LASER, und IONEN meldete die Ladebereitschaft der Ionen-Kanone. Waren Bomben gewählt, leuchtete deshalb weiter IONEN. IONEN leuchtet jetzt nur noch, wenn die Ionen-Kanone gewählt ist: grün = bereit, bernstein = lädt nach. BOMBEN leuchtet bernstein, wenn Bomben gewählt sind, blinkt rot, wenn keine mehr da sind, und meldet wie bisher einen klemmenden Bombenschacht mit Dauerrot. Die Lampe ZIEL sitzt dafür rechts oben, wo bisher BOMBEN war.
 
 ## Änderungen in Version 0.14.5 – Neues Balancing
 
