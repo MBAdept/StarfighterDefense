@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://df321bpuxd4aj"
 path.s3tc="res://.godot/imported/toxic.png-7ddae717025405febfa5f959378f298b.s3tc.ctex"
+path.etc2="res://.godot/imported/toxic.png-7ddae717025405febfa5f959378f298b.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/planets/toxic.png"
-dest_files=["res://.godot/imported/toxic.png-7ddae717025405febfa5f959378f298b.s3tc.ctex"]
+dest_files=["res://.godot/imported/toxic.png-7ddae717025405febfa5f959378f298b.s3tc.ctex", "res://.godot/imported/toxic.png-7ddae717025405febfa5f959378f298b.etc2.ctex"]
 
 [params]
 

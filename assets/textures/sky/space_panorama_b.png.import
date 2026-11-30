@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b6g55yepefool"
 path.bptc="res://.godot/imported/space_panorama_b.png-03a1b009309c3ebcb5ac1ebeadcc125d.bptc.ctex"
+path.astc="res://.godot/imported/space_panorama_b.png-03a1b009309c3ebcb5ac1ebeadcc125d.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/sky/space_panorama_b.png"
-dest_files=["res://.godot/imported/space_panorama_b.png-03a1b009309c3ebcb5ac1ebeadcc125d.bptc.ctex"]
+dest_files=["res://.godot/imported/space_panorama_b.png-03a1b009309c3ebcb5ac1ebeadcc125d.bptc.ctex", "res://.godot/imported/space_panorama_b.png-03a1b009309c3ebcb5ac1ebeadcc125d.astc.ctex"]
 
 [params]
 

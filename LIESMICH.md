@@ -9,6 +9,7 @@ Alle Grafiken, Sounds und Musikstücke sind selbst erzeugt. Es werden keine Orig
 |---|---|---|
 | Windows 10/11 (64 bit) | `StarfighterDefense.exe` | Doppelklick. Bei SmartScreen „Weitere Informationen → Trotzdem ausführen“ (unsigniert). |
 | Linux (x86_64) | `StarfighterDefense.x86_64` | Ausführbar machen: `chmod +x StarfighterDefense.x86_64`, dann starten. |
+| macOS (Apple Silicon / Intel) | `Starfighter Defense.app` | Doppelklick. Installation und Systemvoraussetzungen: [MACOS.md](MACOS.md). |
 
 Benötigt wird eine Grafikkarte mit Vulkan, DirectX 12 oder OpenGL 3.3. Godot fällt automatisch auf OpenGL zurück, wenn Vulkan fehlt.
 
@@ -179,7 +180,7 @@ Seit 0.11.0 sitzt du in einem echten 3D-Cockpit. Die Anzeigen leuchten wie bei e
 | Karte: anderes System ansehen (nur Beobachtung) | Q, Tab | X |
 | Pause | Esc, P | Start |
 | Menüs: wählen / bestätigen / zurück | Pfeile / Enter / Esc | Steuerkreuz oder Stick / A / B |
-| Vollbild | F11 | – |
+| Vollbild | F11; macOS auch Ctrl+Cmd+F | – |
 
 ## Testfunktionen (für die Abnahme der Etappen)
 
@@ -264,6 +265,7 @@ victory_all_enemy_cities=false
 Eine Vorlage mit allen Werten schreibt das Spiel beim Start nach `balance_template.cfg` im Benutzerordner:
 - Windows: `%APPDATA%\StarfighterDefense\`
 - Linux: `~/.local/share/StarfighterDefense/`
+- macOS: `~/Library/Application Support/StarfighterDefense/` (eine `balance.cfg` kann auch neben der `.app` liegen)
 
 Dort liegen auch `highscores.json` und `settings.cfg`.
 

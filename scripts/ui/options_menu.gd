@@ -42,7 +42,7 @@ func _ready() -> void:
 	_slider(grid, "Musik", "music_volume", 0.0, 1.0)
 	_slider(grid, "Effekte", "sfx_volume", 0.0, 1.0)
 	_section(grid, "GRAFIK")
-	_check(grid, "Vollbild (F11)", "fullscreen")
+	_check(grid, "Vollbild (%s)" % Settings.fullscreen_shortcut_label(), "fullscreen")
 	_check(grid, "VSync", "vsync")
 	_choice(grid, "Grafikqualität", "quality", Settings.QUALITY_NAMES, [0, 1, 2])
 	_check(grid, "Cockpit mit Head-Up-Display (aus = klassisch)", "cockpit_view")

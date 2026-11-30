@@ -27,12 +27,15 @@ var debug_label: Label
 var _jumping := false
 var _jump_target_pos := Vector2.ZERO
 var _test := {}
+var _quitting := false
 ## [0.14.4] zuletzt mit dem Gamepad gespielt (Steam Deck): Die Namenseingabe beginnt dann auf der Bildschirmtastatur
 var last_input_pad := false
 
 
 func _ready() -> void:
 	instance = self
+	get_tree().auto_accept_quit = false
+	get_tree().root.close_requested.connect(request_quit)
 	# Bildrate begrenzen (siehe Config.max_fps); die beschleunigten Testläufe (--autoplay) laufen unbegrenzt,
 	# außer mit --fpscap=N (Testhilfe: Testfahrer unter Spielbedingungen, z. B. 240 fps; wirkt nur ohne --fixed-fps)
 	Engine.max_fps = 0 if OS.get_cmdline_user_args().has("--autoplay") else maxi(Config.max_fps, 0)
@@ -94,6 +97,20 @@ func _ready() -> void:
 		goto_title()
 	else:
 		_run_test_scenario()
+
+
+## Audio vor dem Abbau des SceneTree stoppen. CoreAudio verarbeitet Stop-Befehle
+## im nächsten Mix-Zyklus; sofortiges quit() konnte aktive Streams zurücklassen.
+func request_quit() -> void:
+	if _quitting:
+		return
+	_quitting = true
+	get_tree().paused = true
+	set_process_input(false)
+	set_process_unhandled_input(false)
+	Audio.shutdown()
+	await get_tree().create_timer(0.1, true, false, true).timeout
+	get_tree().quit()
 
 
 # =============================================================================================
@@ -342,6 +359,11 @@ func _enter_location(kind: int, id: int) -> void:
 # =============================================================================================
 ## [0.14.4] merkt sich, ob zuletzt Gamepad oder Tastatur/Maus benutzt wurde (Stick-Rauschen unter 0,5 zählt nicht)
 func _input(event: InputEvent) -> void:
+	# Globale Fensteraktion auch in Optionsdialogen und bei pausiertem Spiel behandeln.
+	if event.is_action_pressed("toggle_fullscreen", false, true):
+		Settings.toggle_fullscreen()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5):
 		last_input_pad = true
 	elif event is InputEventKey or event is InputEventMouseButton:
@@ -349,10 +371,6 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("toggle_fullscreen"):
-		Settings.toggle_fullscreen()
-		get_viewport().set_input_as_handled()
-		return
 	if get_tree().paused:
 		return
 	if event.is_action_pressed("pause"):
@@ -716,4 +734,4 @@ func _run_test_scenario() -> void:
 			print("[Test] Screenshot gespeichert: ", path)
 			if i < shots - 1:
 				await get_tree().create_timer(float(_test.get("interval", "1"))).timeout
-		get_tree().quit()
+		request_quit()

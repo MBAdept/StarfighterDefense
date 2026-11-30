@@ -185,7 +185,7 @@ func _build_ui() -> void:
 	menu.add_child(UITheme.button("OPTIONEN", func(): _open(OptionsMenu.new())))
 	menu.add_child(UITheme.button("STEUERUNG", func(): _open(ControlsHelp.new())))
 	menu.add_child(UITheme.button("HIGHSCORES", func(): _open(HighscoreView.new())))
-	menu.add_child(UITheme.button("BEENDEN", func(): get_tree().quit()))
+	menu.add_child(UITheme.button("BEENDEN", func(): Main.instance.request_quit()))
 	for b in menu.get_children():
 		(b as Button).alignment = HORIZONTAL_ALIGNMENT_LEFT
 	# gewählte Schwierigkeitsstufe (Optionen) unter dem Menü – jede Stufe hat eine eigene Highscore-Liste
@@ -194,7 +194,7 @@ func _build_ui() -> void:
 	root.add_child(_diff_label)
 	_update_difficulty_label()
 	Settings.changed.connect(_update_difficulty_label)   # Methode: wird beim Freigeben automatisch getrennt
-	var foot := UITheme.label("Remake-Hommage · Version %s · Grafik, Klang und Musik vollständig prozedural erzeugt · F11 Vollbild" % ProjectSettings.get_setting("application/config/version"), 18, Color(UITheme.TEXT_DIM, 0.7))
+	var foot := UITheme.label("Remake-Hommage · Version %s · Grafik, Klang und Musik vollständig prozedural erzeugt · %s Vollbild" % [ProjectSettings.get_setting("application/config/version"), Settings.fullscreen_shortcut_label()], 18, Color(UITheme.TEXT_DIM, 0.7))
 	root.add_child(foot)
 	foot.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	foot.offset_left = 112
