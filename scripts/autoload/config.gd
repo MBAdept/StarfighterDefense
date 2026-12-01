@@ -68,12 +68,14 @@ const DIFFICULTY_LEVELS := [
 		"desc": "Wie Fortgeschritten, Schwadrone in Helion 10 % schneller, Fighter-Wellen bis 4, 2 Flaks je Feindplanet – kann Vorrhal keine Schwadrone mehr bauen, greift ein zweites Feindsystem an",
 		"values": {"difficulty_scale": 1.0, "initial_squadrons": 4, "enemy_city_count_min": 15, "enemy_city_count_max": 17,
 			"enemy_home_city_count": 20, "enemy_planet_area_factor": 1.45, "squadron_speed_factor": 1.1, "second_system_mode": 1,
-			"combat_intel": false, "fighter_wave_info": 0, "fighters_per_wave": 4, "enemy_reinforce_max": 4, "flak_count": 2}},
+			"combat_intel": false, "fighter_wave_info": 0, "fighters_per_wave": 4, "enemy_reinforce_max": 4, "flak_count": 2,
+			"enemy_transit_speed_factor": 1.5, "second_transit_speed_factor": 1.8}},
 	{"key": "experte", "name": "Experte",
 		"desc": "Wie Hart, aber Fighter-Wellen bis 5 und 3 Flaks je Feindplanet – das zweite Feindsystem greift schon an, sobald in Helion erstmals {empty_time} s lang {empty_max} unterwegs ist",
 		"values": {"difficulty_scale": 1.0, "initial_squadrons": 4, "enemy_city_count_min": 15, "enemy_city_count_max": 17,
 			"enemy_home_city_count": 20, "enemy_planet_area_factor": 1.45, "squadron_speed_factor": 1.1, "second_system_mode": 2,
-			"combat_intel": false, "fighter_wave_info": 0, "fighters_per_wave": 5, "enemy_reinforce_max": 5, "flak_count": 3}},
+			"combat_intel": false, "fighter_wave_info": 0, "fighters_per_wave": 5, "enemy_reinforce_max": 5, "flak_count": 3,
+			"enemy_transit_speed_factor": 1.8, "second_transit_speed_factor": 2.5}},
 ]
 
 # ---------------------------------------------------------------------------------------------
@@ -370,6 +372,16 @@ var enemy_home_burst_shots := 2         ## [FREI]
 ## wie in 0.10.1 (gemessen ~1,9 statt ~2,0 Energie je abgeschossenem Verteidiger – sie sind jetzt schwerer zu treffen).
 ## 1,8 = alter Trefferwert, gemessen ~15 % gefährlicher als 0.10.1.
 var enemy_fighter_damage := 1.6
+## [Vorgabe 0.14.7] Stadtabwehr im zweiten Feindsystem (Ixmora): Jede intakte Stadt hat einen Abwehrknoten, der wie ein
+## Fighter im Feindsystem schießt – Schaden enemy_fighter_damage, Takt fighter_fire_min…max, Trefferchance
+## fighter_hit_chance, Geschosstempo fighter_shot_speed –, aber nur, wenn das Schiff waagerecht näher als
+## city_defense_range ist (in jede Richtung, ohne Sichtkegel). Fällt die Stadt, schweigt ihre Abwehr. Nicht zerstörbar.
+var second_city_defense := true
+var city_defense_range := 200.0         ## [Vorgabe 0.14.7] m
+var city_defense_damage := -1.0         ## [FREI] < 0 = enemy_fighter_damage (wie ein Fighter im Feindsystem)
+var city_defense_fire_min := -1.0       ## [FREI] < 0 = fighter_fire_min (s zwischen zwei Schüssen)
+var city_defense_fire_max := -1.0       ## [FREI] < 0 = fighter_fire_max
+var city_defense_hit_chance := -1.0     ## [FREI] < 0 = fighter_hit_chance
 ## [Vorgabe 0.14.5] Flaks auf allen Feindplaneten (auch den Heimatwelten): Anzahl je Planet von der Stufe gesetzt
 ## (Normal/Fortgeschritten 1, Hart 2, Experte 3; darunter keine). Jede feuert alle flak_interval Sekunden einen Schuss
 ## wie ein Zerstörer der Farbe flak_shot_color (1 = grün: Schaden, Trefferchance, Tempo), mehrere versetzt. Nur die
@@ -401,6 +413,7 @@ var enemy_production_ref_cities := 28   ## [Vorgabe 0.13.0] … bezogen auf 28 �
 var enemy_system_max_squadrons := 3     ## [FREI] höchstens so viele Schwadrone gleichzeitig in einem Feindsystem unterwegs (je System)
 ## [FREI] im eigenen System fliegen Schwadrone schneller (Transit zum Sprungpunkt). [Vorgabe 0.14.5] Transit 80 % langsamer
 ## als bis 0.14.4 (2,5 mit dem alten Tempo): Vorrhal vom Planeten zum Sprungpunkt ~6–18 min.
+## [Vorgabe 0.14.7] Die Stufe setzt ihn: Hart 1,5, Experte 1,8 (Vorrhal ~4–12 bzw. ~3–10 min), darunter 1,0.
 var enemy_transit_speed_factor := 1.0
 var enemy_first_launch := 25.0          ## [FREI] erster Start im Feindsystem nach Beginn der Kampagne (s)
 var bonus_victory := 0                  ## [später] Siegbonus/Militär-Rang – wird nach den Tests festgelegt
@@ -424,7 +437,9 @@ var second_city_count_max := 10         ## [Vorgabe 0.14.1]
 var second_home_city_count := 12        ## [Vorgabe 0.14.1] … und der Heimatwelt (0.14.0: 20)
 var second_planet_area_factor := 1.0    ## [FREI 0.14.1] Einsatzgebiet der Ixmora-Planeten × Faktor (weniger Städte: Standardgröße, 0.14.0: 1,45)
 var second_first_launch := 25.0         ## [FREI] erster Schwadron-Start dort nach dem Erwachen (s)
-var second_transit_speed_factor := 0.8  ## [Vorgabe 0.14.1] Schwadrone in Ixmora (Weg zum Sprungpunkt) 20 % langsamer
+## [Vorgabe 0.14.7] Tempofaktor in Ixmora (Weg zum Sprungpunkt), eigenständig wie enemy_transit_speed_factor für Vorrhal
+## (bis 0.14.6 mit diesem multipliziert). Die Stufe setzt ihn: Hart 1,8, Experte 2,5 (0.14.1–0.14.6: 0,8).
+var second_transit_speed_factor := 0.8
 var squadron_speed_factor := 1.0        ## [Vorgabe 0.14.1] Tempo der Schwadrone in Helion × Faktor (von der Stufe gesetzt: Hart/Experte 1,1;
 										## 0.14.0: in allen Systemen)
 

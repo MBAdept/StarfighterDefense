@@ -39,6 +39,7 @@ var _ground_mat: ShaderMaterial
 var _city_uniforms := []          ## [0.14.4] Vector4 je Stadt (x, z, Platzradius, intakt) für den Boden-Shader
 var _road_ends := []              ## [0.14.4] je Straße/Ader die Städte an den Enden [a, b] (-1 = keine)
 var flaks: Array = []             ## [0.14.5] Flak-Türme (lebende in enemies, zerstörte nur als Stumpf)
+var _city_def := {}               ## [0.14.7] Stadtabwehr (Ixmora): idx -> {node: Abwehrknoten, t: Zeit bis zum Schuss (< 0 = außer Reichweite)}
 
 
 static func create(p: PlanetData) -> PlanetCombat:
@@ -242,8 +243,103 @@ func _set_city_model(i: int, alive: bool) -> void:
 		l.omni_range = 45.0
 		l.position = Vector3(0, 12, 0)
 		root.add_child(l)
+		if has_city_defense():
+			_build_city_defense(i, root, b)
 	else:
 		_add_smoke(root, 0.5)
+		_city_def.erase(i)
+
+
+## [Vorgabe 0.14.7] Stadtabwehr nur in Ixmora (zweites Feindsystem).
+func has_city_defense() -> bool:
+	return enemy_mode and planet.system == 2 and Config.second_city_defense
+
+
+## Abwehrknoten über dem Leuchtfeuer der Stadt: kurzer dunkler Mast mit leuchtendem Kern (blau-violett wie Ixmora).
+func _build_city_defense(i: int, root: Node3D, beacon: Node3D) -> void:
+	var top := 18.0
+	if beacon:
+		top = root.to_local(beacon.global_position).y
+	var node := Node3D.new()
+	root.add_child(node)
+	node.position = Vector3(0, top + 4.5, 0)
+	var mast := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.45
+	cm.bottom_radius = 0.8
+	cm.height = 4.0
+	cm.radial_segments = 8
+	cm.rings = 1
+	mast.mesh = cm
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.07, 0.06, 0.09)
+	dark.metallic = 0.6
+	dark.roughness = 0.5
+	mast.material_override = dark
+	node.add_child(mast)
+	mast.position = Vector3(0, -2.2, 0)
+	var core := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 1.7
+	sm.height = 3.4
+	sm.radial_segments = 12
+	sm.rings = 6
+	core.mesh = sm
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(0.3, 0.32, 0.7)
+	glow.emission_enabled = true
+	glow.emission = Color(0.55, 0.6, 1.0)
+	glow.emission_energy_multiplier = 3.0
+	core.material_override = glow
+	node.add_child(core)
+	node.add_child(Assets.glow_sprite(Color(0.55, 0.6, 1.0), 9.0, 2.0))   # ruhiger Schein, damit man sie von weitem sieht
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 2.3
+	tm.outer_radius = 2.75
+	tm.rings = 16
+	tm.ring_segments = 6
+	ring.mesh = tm
+	ring.material_override = dark
+	node.add_child(ring)
+	_city_def[i] = {"node": node, "t": -1.0}
+
+
+## [Vorgabe 0.14.7] Jede intakte Ixmora-Stadt schießt wie ein Fighter, solange das Schiff näher als city_defense_range ist.
+## Der Takt läuft nur in Reichweite; beim Hereinfliegen kommt der erste Schuss nach fighter_first_fire_min…max.
+func _update_city_defense(delta: float) -> void:
+	if _city_def.is_empty() or victory_mode or dying or GameState.game_over:
+		return
+	var cp := camera.global_position
+	var fmin := Config.city_defense_fire_min if Config.city_defense_fire_min >= 0.0 else Config.fighter_fire_min
+	var fmax := Config.city_defense_fire_max if Config.city_defense_fire_max >= 0.0 else Config.fighter_fire_max
+	for i in _city_def.keys():
+		if not planet.cities[i]:
+			_city_def.erase(i)
+			continue
+		var d: Dictionary = _city_def[i]
+		var node: Node3D = d.node
+		if not is_instance_valid(node):
+			_city_def.erase(i)
+			continue
+		var c: Vector2 = planet.city_pos[i]
+		if Vector2(cp.x - c.x, cp.z - c.y).length() > Config.city_defense_range:
+			d.t = -1.0
+			continue
+		if d.t < 0.0:
+			d.t = randf_range(Config.fighter_first_fire_min, Config.fighter_first_fire_max)
+		d.t -= delta
+		if d.t <= 0.0:
+			d.t = randf_range(fmin, maxf(fmin, fmax))
+			_city_defense_fire(node)
+
+
+func _city_defense_fire(node: Node3D) -> void:
+	var from := node.global_position
+	var dmg := Config.city_defense_damage if Config.city_defense_damage >= 0.0 else Config.enemy_fighter_damage
+	var hit := Config.city_defense_hit_chance if Config.city_defense_hit_chance >= 0.0 else Config.fighter_hit_chance
+	shots.fire_enemy(ShotSystem.Kind.E_FIGHTER, from, dmg, hit, Config.fighter_shot_speed, node)
+	Audio.sfx_3d("enemy_shot_fighter_ix", self, from, 0.0, 0.06, 0, 70.0)
 
 
 func _add_smoke(root: Node3D, intensity: float) -> GPUParticles3D:
@@ -448,6 +544,8 @@ func _process(delta: float) -> void:
 	if enemy_mode:
 		if not victory_mode:
 			_update_defender_waves(delta)
+		if not victory_mode:
+			_update_city_defense(delta)
 		var cities_left := planet.alive_cities() > 0
 		for f in flaks:
 			if is_instance_valid(f):
@@ -710,12 +808,17 @@ func _setup_enemy_planet() -> void:
 		hud.show_message(title, "Keine Luftverteidigung · %d Bomben an Bord (Q: Bomben)%s" % [GameState.bombs, _flak_note()], 3.2, UITheme.AMBER)
 
 
-## [0.14.5] Hinweis auf stehende Flaks in der Ankunftsmeldung (Anzahl nur bis Anfänger – dort gibt es keine).
+## [0.14.5] Hinweis auf stehende Flaks in der Ankunftsmeldung (Anzahl nur bis Anfänger – dort gibt es keine),
+## [0.14.7] in Ixmora auf die Stadtabwehr.
 func _flak_note() -> String:
-	var n := planet.alive_flaks()
-	if n <= 0 or planet.alive_cities() == 0:
+	if planet.alive_cities() == 0:
 		return ""
-	return " · Flak: Ionen-Kanone"
+	var note := ""
+	if planet.alive_flaks() > 0:
+		note += " · Flak: Ionen-Kanone"
+	if has_city_defense():
+		note += " · Städte mit Abwehr (%d m)" % int(Config.city_defense_range)
+	return note
 
 
 ## [Vorgabe 0.14.5] Flak-Türme bauen: Kopf auf Flughöhe, Fuß auf dem Gelände. Lebende feuern versetzt

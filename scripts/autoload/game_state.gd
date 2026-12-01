@@ -590,9 +590,10 @@ func _update_enemy_squadron(sq: SquadronData, dt: float) -> void:
 			sq.map_pos += to / dist * step
 
 
-## Tempo im eigenen Feindsystem (Weg zum Sprungpunkt); [Vorgabe 0.14.1] in Ixmora × second_transit_speed_factor.
+## Tempo im eigenen Feindsystem (Weg zum Sprungpunkt): Vorrhal × enemy_transit_speed_factor, [Vorgabe 0.14.7] Ixmora
+## × second_transit_speed_factor (eigenständig; bis 0.14.6 zusätzlich × enemy_transit_speed_factor).
 func enemy_squadron_speed(sq: SquadronData) -> float:
-	var f := Config.enemy_transit_speed_factor * (Config.second_transit_speed_factor if sq.system == 2 else 1.0)
+	var f := Config.second_transit_speed_factor if sq.system == 2 else Config.enemy_transit_speed_factor
 	return _base_speed(sq) * f
 
 
