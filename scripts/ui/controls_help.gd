@@ -39,7 +39,7 @@ func _ready() -> void:
 		["Karte: Springen", "Enter / Strg / Klick", "A"],
 		["Pause", "Esc / P", "Start"],
 		["Menüs: wählen · bestätigen · zurück", "Pfeile · Enter · Esc", "Steuerkreuz/Stick · A · B"],
-		["Vollbild", "F11", ""],
+		["Vollbild", Settings.fullscreen_shortcut_label(), ""],
 		["Testfunktionen", "F1 (Hilfe), F2–F12", ""],
 	]
 	for r in rows:

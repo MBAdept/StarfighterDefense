@@ -329,3 +329,17 @@ func has_music(track: String) -> bool:
 func stop_all_loops(fade := 0.3) -> void:
 	for k in _loops.keys():
 		loop_stop(k, fade)
+
+
+## Sofortiger Audiostopp beim Programmende, auch für positionalen Sound in Kampfszenen.
+func shutdown() -> void:
+	set_process(false)
+	if _music_tween:
+		_music_tween.kill()
+	for key in _loop_tweens.keys():
+		_kill_loop_tween(key)
+	for player_type in ["AudioStreamPlayer", "AudioStreamPlayer2D", "AudioStreamPlayer3D"]:
+		for player in get_tree().root.find_children("*", player_type, true, false):
+			player.stop()
+			player.stream = null
+	_loop_time_left.clear()

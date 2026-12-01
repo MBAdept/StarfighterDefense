@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7fccyfoks61l"
 path.s3tc="res://.godot/imported/volcanic_emission.png-dc41b673944afc4d3894267f631b81d4.s3tc.ctex"
+path.etc2="res://.godot/imported/volcanic_emission.png-dc41b673944afc4d3894267f631b81d4.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/planets/volcanic_emission.png"
-dest_files=["res://.godot/imported/volcanic_emission.png-dc41b673944afc4d3894267f631b81d4.s3tc.ctex"]
+dest_files=["res://.godot/imported/volcanic_emission.png-dc41b673944afc4d3894267f631b81d4.s3tc.ctex", "res://.godot/imported/volcanic_emission.png-dc41b673944afc4d3894267f631b81d4.etc2.ctex"]
 
 [params]
 

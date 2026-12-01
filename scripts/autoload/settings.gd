@@ -138,6 +138,10 @@ func toggle_fullscreen() -> void:
 	save_settings()
 
 
+func fullscreen_shortcut_label() -> String:
+	return "Ctrl+Cmd+F / F11" if OS.has_feature("macos") else "F11"
+
+
 # ---------------------------------------------------------------------------------------------
 #  Tastenbelegung (Vorschlag aus der Spielbeschreibung: Pfeile/WASD, eine Feuertaste, Leertaste = Karte)
 # ---------------------------------------------------------------------------------------------
@@ -153,6 +157,12 @@ func _setup_input() -> void:
 	_action("map_next", [KEY_E, KEY_PAGEDOWN], [JOY_BUTTON_RIGHT_SHOULDER], [])
 	_action("map_prev", [KEY_PAGEUP], [JOY_BUTTON_LEFT_SHOULDER], [])
 	_action("toggle_fullscreen", [KEY_F11], [], [])
+	if OS.has_feature("macos"):
+		var fullscreen_key := InputEventKey.new()
+		fullscreen_key.keycode = KEY_F
+		fullscreen_key.ctrl_pressed = true
+		fullscreen_key.meta_pressed = true
+		InputMap.action_add_event("toggle_fullscreen", fullscreen_key)
 	# Mausklick als zusätzliche Feuertaste
 	var mb := InputEventMouseButton.new()
 	mb.button_index = MOUSE_BUTTON_LEFT

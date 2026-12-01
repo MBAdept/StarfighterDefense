@@ -7,6 +7,9 @@ builds/
 *.exe
 *.pck
 *.zip
+*.app/
+*.dmg
+*.tpz
 # lokale Spielwerte-Overrides und Werkzeug-Caches
 balance.cfg
 __pycache__/

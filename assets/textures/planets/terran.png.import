@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cqejybsel417l"
 path.s3tc="res://.godot/imported/terran.png-6cfd93f429bf3a29eb42d780d550acb8.s3tc.ctex"
+path.etc2="res://.godot/imported/terran.png-6cfd93f429bf3a29eb42d780d550acb8.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/planets/terran.png"
-dest_files=["res://.godot/imported/terran.png-6cfd93f429bf3a29eb42d780d550acb8.s3tc.ctex"]
+dest_files=["res://.godot/imported/terran.png-6cfd93f429bf3a29eb42d780d550acb8.s3tc.ctex", "res://.godot/imported/terran.png-6cfd93f429bf3a29eb42d780d550acb8.etc2.ctex"]
 
 [params]
 

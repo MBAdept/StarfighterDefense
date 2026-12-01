@@ -499,9 +499,14 @@ func _copy(v: Variant) -> Variant:
 	return v
 
 
-## Lädt balance.cfg (neben der .exe/Binärdatei, danach user://) und überschreibt passende Werte.
+## Lädt balance.cfg (neben der Anwendung, danach user://) und überschreibt passende Werte.
 func _load_overrides() -> void:
-	var paths := [OS.get_executable_path().get_base_dir().path_join("balance.cfg"), "user://balance.cfg"]
+	var app_dir := OS.get_executable_path().get_base_dir()
+	if OS.has_feature("macos") and not OS.has_feature("editor"):
+		# Die Binärdatei liegt in Name.app/Contents/MacOS. Overrides gehören neben
+		# das signierte App-Paket, damit seine Signatur unverändert bleibt.
+		app_dir = app_dir.get_base_dir().get_base_dir().get_base_dir()
+	var paths := [app_dir.path_join("balance.cfg"), "user://balance.cfg"]
 	# Testhilfe: zusätzliche Datei per Kommandozeile ("-- --balance=/pfad/datei.cfg"), z. B. für Balancing-Läufe
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--balance="):
