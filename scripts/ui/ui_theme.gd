@@ -177,7 +177,7 @@ static func cities_text(n: int) -> String:
 
 static func title_label(text: String, size := 72, color := CYAN) -> Label:
 	var l := Label.new()
-	l.text = text
+	set_text(l, text)
 	l.add_theme_font_override("font", Assets.font("title"))
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color.lightened(0.35))
@@ -191,7 +191,7 @@ static func title_label(text: String, size := 72, color := CYAN) -> Label:
 
 static func label(text: String, size := 26, color := TEXT, font_name := "body") -> Label:
 	var l := Label.new()
-	l.text = text
+	set_text(l, text)
 	l.add_theme_font_override("font", Assets.font(font_name))
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
@@ -200,7 +200,7 @@ static func label(text: String, size := 26, color := TEXT, font_name := "body") 
 
 static func button(text: String, cb: Callable) -> Button:
 	var b := Button.new()
-	b.text = text
+	set_text(b, text)
 	b.focus_mode = Control.FOCUS_ALL
 	b.pressed.connect(func():
 		Audio.ui("ui_select")
@@ -209,3 +209,33 @@ static func button(text: String, cb: Callable) -> Button:
 	b.focus_entered.connect(func(): Audio.ui("ui_move"))
 	b.mouse_entered.connect(func(): b.grab_focus())
 	return b
+
+
+## [0.14.8] Text eines Bedienelements in der Spielsprache setzen. Der deutsche Ausgangstext bleibt als Metadatum
+## erhalten, damit retranslate() nach einem Sprachwechsel neu übersetzen kann. Godots eigene Übersetzung ist hier
+## aus (sonst würden z. B. Pilotennamen wie „LEER“ mitübersetzt).
+static func set_text(n: Control, text: String) -> void:
+	n.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	n.set_meta("i18n_src", text)
+	n.set("text", I18n.t(text))
+
+
+## Auswahlliste mit übersetzten Einträgen (Ausgangstexte für retranslate() gespeichert).
+static func set_items(o: OptionButton, items: Array) -> void:
+	o.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	o.set_meta("i18n_items", items.duplicate())
+	o.clear()
+	for i in items.size():
+		o.add_item(I18n.t(str(items[i])), i)
+
+
+## Nach einem Sprachwechsel alle mit set_text()/set_items() gesetzten Texte unterhalb von root neu übersetzen.
+static func retranslate(root: Node) -> void:
+	if root.has_meta("i18n_src"):
+		root.set("text", I18n.t(str(root.get_meta("i18n_src"))))
+	if root is OptionButton and root.has_meta("i18n_items"):
+		var items: Array = root.get_meta("i18n_items")
+		for i in mini(items.size(), (root as OptionButton).item_count):
+			(root as OptionButton).set_item_text(i, I18n.t(str(items[i])))
+	for c in root.get_children():
+		retranslate(c)

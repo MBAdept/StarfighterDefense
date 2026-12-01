@@ -99,6 +99,7 @@ func _glow_arc(c: Vector2, r: float, a0: float, a1: float, col: Color, w := 2.0,
 
 
 func _text(pos: Vector2, s: String, f: Font, fs: int, col: Color, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
+	s = I18n.t(s)
 	draw_string(f, pos + Vector2(0, 2), s, align, width, fs, Color(0, 0, 0, col.a * 0.6))
 	draw_string(f, pos, s, align, width, fs, col)
 
@@ -420,11 +421,22 @@ func _draw_weapon(o: Vector2, w: float, compact: bool) -> void:
 	var bw := w * (0.9 if compact else 0.6)
 	var bx := o.x if compact else o.x + (w - bw) * 0.5
 	if laser:
-		var heat := clampf(combat.laser_cd / Config.laser_fire_interval, 0.0, 1.0)
-		for i in 12:
-			var r := Rect2(Vector2(bx + i * bw / 12.0, bar_y), Vector2(bw / 12.0 - 3.0, 12))
-			draw_rect(r, Color(col, 0.75 - 0.5 * heat * float(i % 2)))
 		var sub := "gegen Fighter · Dauerfeuer"
+		if GameState.laser_limited():
+			# [0.14.8] Laser-Überlastung: verfügbare Balken
+			var nb := Config.laser_bars_max
+			for i in nb:
+				var r := Rect2(Vector2(bx + i * bw / nb, bar_y), Vector2(bw / nb - 4.0, 12))
+				if i < GameState.laser_bars:
+					draw_rect(r, Color(col, 0.85))
+				else:
+					draw_rect(r, Color(col, 0.35), false, 1.2)
+			sub = "gegen Fighter"
+		else:
+			var heat := clampf(combat.laser_cd / Config.laser_fire_interval, 0.0, 1.0)
+			for i in 12:
+				var r := Rect2(Vector2(bx + i * bw / 12.0, bar_y), Vector2(bw / 12.0 - 3.0, 12))
+				draw_rect(r, Color(col, 0.75 - 0.5 * heat * float(i % 2)))
 		if combat.bombs_allowed():
 			sub = "gegen Fighter · Q: Bomben (%d)" % GameState.bombs
 		_text(Vector2(bx, bar_y + 34), sub, _f_body, 18, Color(UITheme.TEXT_DIM, 0.9))

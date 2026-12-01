@@ -62,7 +62,7 @@ func _update(_delta: float) -> void:
 #  Schnittstelle
 # ---------------------------------------------------------------------------------------------
 func show_message(title: String, sub := "", dur := 2.0, color := UITheme.CYAN, small := false) -> void:
-	var m := {"title": title, "sub": sub, "t": 0.0, "dur": dur, "color": color}
+	var m := {"title": I18n.t(title), "sub": I18n.t(sub), "t": 0.0, "dur": dur, "color": color}
 	if small:
 		_small = [m]
 	else:
@@ -70,7 +70,7 @@ func show_message(title: String, sub := "", dur := 2.0, color := UITheme.CYAN, s
 
 
 func add_popup(world: Vector3, text: String, color: Color) -> void:
-	_popups.append({"w": world, "text": text, "color": color, "t": 0.0})
+	_popups.append({"w": world, "text": I18n.t(text), "color": color, "t": 0.0})
 
 
 ## Trefferrückmeldung (rote Kante, Projektor-Abdunkeln, Cockpitlicht). Fotosicher: höchstens alle

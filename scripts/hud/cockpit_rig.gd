@@ -74,6 +74,7 @@ func setup(c: CombatBase) -> void:
 	visibility_changed.connect(_on_visibility_changed)
 	_on_visibility_changed()   # auch beim Aufbau in eingefrorener Szene (Karte offen): MFDs nicht rendern
 	get_viewport().size_changed.connect(_on_size_changed)
+	Settings.language_changed.connect(_on_language_changed)   # Methode: wird beim Freigeben automatisch getrennt
 	_prev_basis = _cam.global_transform.basis.orthonormalized()
 
 
@@ -729,9 +730,9 @@ func _build_lamps() -> void:
 			_mark_stencil(lm)
 			_plane_box(c, b, 0.055, 0.027, 0.002, lm, 0.008)
 			var lbl := Label3D.new()
-			lbl.text = list[i][0]
+			lbl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 			lbl.font = font
-			lbl.font_size = 40
+			_set_lamp_text(lbl, list[i][0])
 			lbl.pixel_size = 0.00027
 			lbl.outline_size = 0
 			lbl.shaded = false
@@ -740,6 +741,23 @@ func _build_lamps() -> void:
 			lbl.transform = Transform3D(b, c + b.z * 0.0105)
 			add_child(lbl)
 			_lamps.append({"id": list[i][1], "mat": lm, "label": lbl})
+
+
+## [0.14.8] Lampenaufschrift in der Spielsprache, Schrift notfalls kleiner, damit sie ins Feld passt.
+func _set_lamp_text(lbl: Label3D, src: String) -> void:
+	lbl.set_meta("i18n_src", src)
+	lbl.text = I18n.t(src)
+	var fs := 40
+	while fs > 28 and lbl.font.get_string_size(lbl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x * 0.00027 > 0.05:
+		fs -= 1
+	lbl.font_size = fs
+
+
+func _on_language_changed() -> void:
+	for l in _lamps:
+		var lbl: Label3D = l.label
+		if is_instance_valid(lbl):
+			_set_lamp_text(lbl, str(lbl.get_meta("i18n_src", lbl.text)))
 
 
 func _update_lamps() -> void:
@@ -767,7 +785,7 @@ func _update_lamps() -> void:
 					on = UITheme.GREEN if combat.ion_charge() >= 1.0 else UITheme.AMBER
 			"laser":
 				if combat.weapon == CombatBase.Weapon.LASER and combat.fire_enabled:
-					on = UITheme.CYAN
+					on = UITheme.CYAN if GameState.laser_can_fire() else UITheme.AMBER   # [0.14.8] Speicher leer
 			"bombs":
 				if GameState.has_damage("bombs"):
 					on = UITheme.RED   # Systemschaden: Bombenschacht klemmt (Dauerlicht)

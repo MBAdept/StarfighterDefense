@@ -673,6 +673,7 @@ func _draw_front() -> void:
 				esub = "Heimatwelt · " + esub
 			if ealive > 0 and p.defenders > 0:
 				esub += " · %d Abwehr" % p.defenders
+			esub = I18n.t(esub)
 			# dunkle Unterlegung: die Heimatwelt kreist dicht am hellen Stern
 			var tw := _f_body.get_string_size(esub, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 			f.draw_rect(Rect2(sp + Vector2(-tw * 0.5 - 6, rad + 27), Vector2(tw + 12, 24)), Color(0.02, 0.0, 0.03, 0.5))
@@ -710,7 +711,7 @@ func _draw_front() -> void:
 		f.draw_arc(pp, pr, 0, TAU, 32, Color(UITheme.GREEN, 0.7), 2.0, true)
 		var tri := PackedVector2Array([pp + Vector2(0, -9), pp + Vector2(7, 7), pp + Vector2(0, 3), pp + Vector2(-7, 7)])
 		f.draw_colored_polygon(tri, UITheme.GREEN)
-		_text(f, pp + Vector2(-pr - 44, 6), "DU", _f_disp, 14, UITheme.GREEN, HORIZONTAL_ALIGNMENT_RIGHT, 30)
+		_text(f, pp + Vector2(-pr - 64, 6), "DU", _f_disp, 14, UITheme.GREEN, HORIZONTAL_ALIGNMENT_RIGHT, 50)   # [0.14.8] Platz für „YOU“
 	# Auswahl
 	if sel_kind >= 0:
 		var spos := _target_pos(sel_kind, sel_id)
@@ -837,13 +838,16 @@ func _draw_top(vp: Vector2) -> void:
 		var rate := GameState.enemy_production_rate(view_system)
 		stats.append(["FEINDSTÄDTE", "%d / %d" % [GameState.enemy_cities_alive(view_system), GameState.enemy_cities_total(view_system)]])
 		stats.append(["PRODUKTION", "%d %%" % int(round(rate * 100.0)) if rate > 0.0 else "GESTOPPT"])
-		stats.append(["UNTERWEGS", "%d / %d" % [_view_squadrons().size(), Config.enemy_system_max_squadrons]])
+		stats.append(["UNTERWEGS", "%d / %d" % [_view_squadrons().size(), GameState.system_max_squadrons(view_system)]])
 	else:
 		stats.append(["STUFE", str(GameState.level + 1)])
 		stats.append(["STÄDTE", "%d / %d" % [GameState.total_alive_cities(), GameState.total_cities()]])
 		stats.append(["SCHWADRONE", _squadron_count_text()])
 	if Config.enemy_system_enabled:
 		stats.append(["BOMBEN", "%d / %d" % [GameState.bombs, Config.bombs_max]])
+	if Config.laser_overload:
+		# [Vorgabe 0.14.8] Laser-Überlastung: Dauerfeuer oder Sekunden je Balken (bis zum Andocken)
+		stats.append(["LASER", "DAUERFEUER" if GameState.laser_tier == 0 else I18n.dec(GameState.laser_bar_interval()) + " s"])
 	var sx := x + 300.0
 	var step := minf(175.0, (vp.x - sx - 20.0) / maxf(stats.size(), 1))
 	for s in stats:
@@ -1168,7 +1172,7 @@ func _draw_panel(vp: Vector2) -> void:
 func _victory_line() -> String:
 	var left := GameState.victory_cities_left()
 	if not Config.victory_all_enemy_cities:
-		return "Sieg: Heimatwelt%s zerstören (noch %d Städte)" % ["en" if not GameState.enemy2_planets.is_empty() else "", left]
+		return ("Sieg: Heimatwelten zerstören (noch %d Städte)" if not GameState.enemy2_planets.is_empty() else "Sieg: Heimatwelt zerstören (noch %d Städte)") % left
 	if GameState.enemy2_planets.is_empty():
 		return "Sieg: alle Feindstädte zerstören (noch %d)" % left
 	if not GameState.second_active:
@@ -1228,6 +1232,7 @@ func _type_name(t: String) -> String:
 
 
 func _text(c: Control, pos: Vector2, s: String, f: Font, fs: int, col: Color, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
+	s = I18n.t(s)
 	c.draw_string(f, pos + Vector2(0, 2), s, align, width, fs, Color(0, 0, 0, col.a * 0.7))
 	c.draw_string(f, pos, s, align, width, fs, col)
 

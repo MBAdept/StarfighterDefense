@@ -105,6 +105,7 @@ func request_quit() -> void:
 	if _quitting:
 		return
 	_quitting = true
+	_dump_i18n()
 	get_tree().paused = true
 	set_process_input(false)
 	set_process_unhandled_input(false)
@@ -413,7 +414,7 @@ func _debug_key(code: int) -> void:
 	match code:
 		KEY_F1:
 			debug_label.visible = not debug_label.visible
-			debug_label.text = "TESTTASTEN: F2 Energie +50 und Bomben voll | F3 neues Schwadron | F4 Orbit-Kampf überspringen | F5 Gegner im Kampf vernichten\nF6 Schwadron auf nächsten Planeten landen + hinspringen | F7 Strategiezeit x4 | F8 direkt ins Feindsystem | F9 Game Over | F10 Energie -20 | F12 Screenshot"
+			debug_label.text = I18n.t("TESTTASTEN: F2 Energie +50 und Bomben voll | F3 neues Schwadron | F4 Orbit-Kampf überspringen | F5 Gegner im Kampf vernichten\nF6 Schwadron auf nächsten Planeten landen + hinspringen | F7 Strategiezeit x4 | F8 direkt ins Feindsystem | F9 Game Over | F10 Energie -20 | F12 Screenshot")
 		KEY_F2:
 			GameState.change_energy(50.0)
 			while GameState.refill_bomb():
@@ -735,3 +736,17 @@ func _run_test_scenario() -> void:
 			if i < shots - 1:
 				await get_tree().create_timer(float(_test.get("interval", "1"))).timeout
 		request_quit()
+
+
+## [0.14.8] Testhilfe (--i18n_dump): nicht übersetzte Texte mit deutschen Merkmalen ausgeben (einmal, beim Beenden).
+var _i18n_dumped := false
+func _dump_i18n() -> void:
+	if _i18n_dumped or not _test.has("i18n_dump"):
+		return
+	_i18n_dumped = true
+	for k in I18n.missing.keys():
+		print("I18N_MISSING ", JSON.stringify(k))
+
+
+func _exit_tree() -> void:
+	_dump_i18n()

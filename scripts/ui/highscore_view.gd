@@ -58,7 +58,7 @@ func _ready() -> void:
 
 func _show_level() -> void:
 	var lvl: Dictionary = Config.difficulty_level(level_idx)
-	_level_label.text = String(lvl.name).to_upper()
+	UITheme.set_text(_level_label, String(lvl.name).to_upper())
 	for c in _table_box.get_children():
 		c.queue_free()
 	var t := build_table(highlight_rank if level_idx == Settings.difficulty else -1, false, lvl.key)
@@ -87,7 +87,10 @@ static func build_table(hl: int, compact := false, key := "") -> GridContainer:
 		var e: Dictionary = entries[i]
 		var col := UITheme.GREEN if i == hl else (UITheme.TEXT if i > 2 else UITheme.AMBER)
 		grid.add_child(UITheme.label("%d." % (i + 1), fs, col, "mono"))
-		grid.add_child(UITheme.label(str(e.name) + ("  [SIEG]" if e.get("won", false) else ""), fs, col, "body_bold"))
+		var nl := UITheme.label("", fs, col, "body_bold")
+		nl.remove_meta("i18n_src")   # Pilotennamen nie übersetzen
+		nl.text = str(e.name) + (I18n.t("  [SIEG]") if e.get("won", false) else "")
+		grid.add_child(nl)
 		grid.add_child(UITheme.label("%07d" % int(e.score), fs, col, "mono"))
 		grid.add_child(UITheme.label(str(int(e.get("level", 0)) + 1) if str(e.get("date", "–")) != "–" else "–", fs, col, "mono"))
 		grid.add_child(UITheme.label(str(e.get("date", "–")), fs - 4, Color(col, 0.8), "body"))

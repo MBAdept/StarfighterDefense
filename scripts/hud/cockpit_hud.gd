@@ -168,6 +168,7 @@ func _gdot(p: Vector2, r: float, col: Color) -> void:
 
 ## Leuchtschrift: dunkler Kontrastsaum (nur vor hellem Himmel sichtbar), farbiger Halo, heller Kern.
 func _gtext(pos: Vector2, s: String, f: Font, fs: int, col: Color, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
+	s = I18n.t(s)
 	var halo := maxi(int(fs * 0.22), 3)
 	_ci.draw_string_outline(f, pos, s, align, width, fs, halo + 3, Color(0, 0, 0, col.a * TEXT_SHADE))
 	_ci.draw_string_outline(f, pos, s, align, width, fs, halo, Color(col, col.a * 0.13))
@@ -176,6 +177,7 @@ func _gtext(pos: Vector2, s: String, f: Font, fs: int, col: Color, align := HORI
 
 ## Text in die Breite einpassen (kleiner, notfalls zweizeilig).
 func _gtext_fit(pos: Vector2, s: String, f: Font, fs: int, col: Color, width: float, min_fs := 18) -> void:
+	s = I18n.t(s)
 	var n := fs
 	while n > min_fs and f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, n).x > width:
 		n -= 1
@@ -514,13 +516,23 @@ func _draw_weapon_tape(c: Vector2) -> void:
 	_gtext(Vector2(x - 6, top - 22), "WAFFE", _f_mono, 17, Color(HUD_COL, 0.75))
 	match combat.weapon:
 		CombatBase.Weapon.LASER:
-			# 12 Segmente, ungerade flackern beim Dauerfeuer (Hitze)
-			var heat := clampf(combat.laser_cd / Config.laser_fire_interval, 0.0, 1.0)
 			var col := UITheme.CYAN.lerp(Color(1, 1, 1), flash)
-			for i in 12:
-				var y := lerpf(bot, top, (i + 0.5) / 12.0)
-				var a := 0.8 - 0.55 * heat * float(i % 2)
-				_gl(Vector2(x, y), Vector2(x + 16, y), Color(col, a), 3.0)
+			if GameState.laser_limited():
+				# [0.14.8] Laser-Überlastung: verfügbare Balken (gefüllt) im Speicher
+				var nb := Config.laser_bars_max
+				for i in nb:
+					var y := lerpf(bot, top, (i + 0.5) / nb)
+					var r := Rect2(Vector2(x, y - 7), Vector2(16, 14))
+					if i < GameState.laser_bars:
+						_ci.draw_rect(r, Color(col, 0.7))
+					_gbox(r, Color(col, 0.85 if i < GameState.laser_bars else 0.3), 1.2)
+			else:
+				# 12 Segmente, ungerade flackern beim Dauerfeuer (Hitze)
+				var heat := clampf(combat.laser_cd / Config.laser_fire_interval, 0.0, 1.0)
+				for i in 12:
+					var y := lerpf(bot, top, (i + 0.5) / 12.0)
+					var a := 0.8 - 0.55 * heat * float(i % 2)
+					_gl(Vector2(x, y), Vector2(x + 16, y), Color(col, a), 3.0)
 		CombatBase.Weapon.ION:
 			var ch := combat.ion_charge()
 			var col2 := UITheme.GREEN if ch >= 1.0 else UITheme.AMBER
@@ -559,6 +571,8 @@ func _draw_weapon_block(c: Vector2) -> void:
 		CombatBase.Weapon.LASER:
 			if combat.bombs_allowed():
 				sub = "gegen Fighter · Q: Bomben (%d)" % GameState.bombs
+			elif GameState.laser_limited():
+				sub = "gegen Fighter"   # [0.14.8] kein Dauerfeuer mehr bis zum Andocken
 		CombatBase.Weapon.ION:
 			name = "IONEN-KANONE"
 			col = ION_COL
@@ -572,6 +586,8 @@ func _draw_weapon_block(c: Vector2) -> void:
 			if GameState.has_damage("bombs"):
 				col = UITheme.RED
 				sub = "KLEMMT – Reparatur an einer Station · Q: Laser"
+	name = I18n.t(name)
+	sub = I18n.t(sub)
 	var nfs := 25
 	while nfs > 18 and _f_disp.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs).x > w:
 		nfs -= 1
@@ -675,20 +691,20 @@ func _draw_header() -> void:
 	var x := size.x * 0.072
 	var w := size.x * 0.148
 	var y := 128.0
-	var dl := _damage_line()
+	var dl := I18n.t(_damage_line())
 	if dl != "":
 		# Systemschaden: ruhige rote Zeile über dem Ort (langsames, weiches Pulsieren)
 		var dfs := 18
 		while dfs > 13 and _f_disp.get_string_size(dl, HORIZONTAL_ALIGNMENT_LEFT, -1, dfs).x > w:
 			dfs -= 1
 		_gtext(Vector2(x, y - 34.0), dl, _f_disp, dfs, Color(UITheme.RED.lightened(0.25), 0.85 + 0.15 * sin(_t * 2.5)))
-	var name := combat.location_name
+	var name := I18n.t(combat.location_name)
 	var nfs := 22
 	while nfs > 15 and _f_disp.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs).x > w:
 		nfs -= 1
 	_gtext(Vector2(x, y), name, _f_disp, nfs, Color(UITheme.CYAN, 0.95))
 	y += 8.0
-	var sub := combat.location_sub
+	var sub := I18n.t(combat.location_sub)
 	if sub != "":
 		var alarm := sub.contains("!")
 		var sfs := 19
@@ -705,6 +721,7 @@ func _draw_header() -> void:
 
 ## Mehrzeilige Leuchtschrift (links bündig, umbrochen).
 func _gtext_multi(pos: Vector2, s: String, f: Font, fs: int, col: Color, width: float) -> void:
+	s = I18n.t(s)
 	var halo := maxi(int(fs * 0.22), 3)
 	_ci.draw_multiline_string_outline(f, pos, s, HORIZONTAL_ALIGNMENT_LEFT, width, fs, -1, halo + 3, Color(0, 0, 0, col.a * TEXT_SHADE))
 	_ci.draw_multiline_string_outline(f, pos, s, HORIZONTAL_ALIGNMENT_LEFT, width, fs, -1, halo, Color(col, col.a * 0.13))

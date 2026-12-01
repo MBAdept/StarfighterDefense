@@ -3,12 +3,15 @@ extends Node
 ## Gespeichert in user://settings.cfg. Spieloptionen werden in die zentralen Werte (Config) übernommen.
 
 signal changed
+signal language_changed   ## [0.14.8] Spielsprache umgeschaltet (Menüs übersetzen sich neu)
 
 const PATH := "user://settings.cfg"
 const QUALITY_NAMES := ["Hoch", "Mittel", "Niedrig"]
 const SAVED_KEYS := ["master_volume", "music_volume", "sfx_volume", "fullscreen", "vsync", "retro_filter",
 	"cockpit_view", "screen_shake", "invert_y", "auto_weapon", "offscreen_indicators", "scanner_heading_up",
-	"orbit_fighters", "single_destroyer_slow", "difficulty", "quality"]
+	"orbit_fighters", "single_destroyer_slow", "difficulty", "quality", "language"]
+const LANGUAGE_VALUES := ["auto", "de", "en"]
+const LANGUAGE_NAMES := ["Automatisch", "Deutsch", "English"]
 
 # Audio (0..1)
 var master_volume := 0.9
@@ -30,6 +33,11 @@ var scanner_heading_up := true
 var orbit_fighters := 9                 ## [ORIGINAL] 9 oder 12
 var single_destroyer_slow := true       ## [Vorgabe 0.14.5] abschaltbar (bis 0.14.4: single_destroyer_stops)
 var difficulty := 1
+## [0.14.8] Spielsprache: "auto" = Systemsprache (Deutsch → Deutsch, sonst Englisch), "de", "en".
+## Kommandozeile --lang=de|en überschreibt sie für diesen Start (Tests), ohne sie zu speichern.
+var language := "auto"
+var _lang_override := ""
+var _applied_language := ""
 
 
 func _ready() -> void:
@@ -41,6 +49,11 @@ func _ready() -> void:
 	scanner_heading_up = Config.scanner_heading_up
 	orbit_fighters = Config.orbit_fighter_count
 	single_destroyer_slow = Config.single_destroyer_slow
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--lang="):
+			_lang_override = a.substr(7)
+		elif a == "--i18n_dump":
+			I18n.record_missing = true
 	load_settings()
 	apply()
 
@@ -88,6 +101,15 @@ func apply() -> void:
 	if not GameState.in_game:
 		Config.apply_difficulty(difficulty)
 	Config.screen_shake = screen_shake
+	if not LANGUAGE_VALUES.has(language):
+		language = "auto"
+	var lang := _lang_override if _lang_override != "" else language
+	if lang != _applied_language:
+		var first := _applied_language == ""
+		_applied_language = lang
+		I18n.set_language(lang)
+		if not first:
+			language_changed.emit()
 	changed.emit()
 
 

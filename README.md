@@ -4,7 +4,7 @@ Remake-Hommage an ein klassisches Cockpit-Weltraumspiel der 80er-Jahre, umgesetz
 **Blender** (bpy, prozedurale Modelle) und in Python synthetisierten Klängen und Kompositionen.
 Alle Grafiken, Sounds und Musikstücke sind selbst erzeugt.
 
-- Spielanleitung, Steuerung, Testtasten und Balancing: [LIESMICH.md](LIESMICH.md)
+- Spielanleitung, Steuerung, Testtasten und Balancing: [LIESMICH.md](LIESMICH.md) · English manual: [README_EN.md](README_EN.md)
 - Zentrale Spielwerte: [`scripts/autoload/config.gd`](scripts/autoload/config.gd) (markiert mit [ORIGINAL] / [VERMUTET] / [FREI])
 - Asset-Generatoren (Blender, Texturen, Audio): [`tools/`](tools/)
 - macOS-Version (Universal-App für Apple Silicon und Intel), Installation und Build: [MACOS.md](MACOS.md)

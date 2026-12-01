@@ -71,11 +71,12 @@ func _draw() -> void:
 
 # --- Hilfen ------------------------------------------------------------------------------------
 func _txt(pos: Vector2, s: String, f: Font, fs: int, col: Color, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
-	draw_string(f, pos, s, align, width, fs, col)
+	draw_string(f, pos, I18n.t(s), align, width, fs, col)
 
 
 ## Schriftgröße so wählen, dass der Text in die Breite passt.
 func _fit(s: String, f: Font, fs: int, width: float, min_fs := 12) -> int:
+	s = I18n.t(s)
 	var n := fs
 	while n > min_fs and f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, n).x > width:
 		n -= 1
@@ -112,7 +113,7 @@ func _draw_nav() -> void:
 		line = "ZEIT %s   STUFE %d   %s" % [GameState.format_time(GameState.sim_time), GameState.level + 1, line]
 	_txt(Vector2(14, 122), line, _f_mono, 18, INK)
 	# Bedienhinweise (bis zu zwei Zeilen)
-	var hint := combat.hint_text.replace("  ·  ", " · ")
+	var hint := I18n.t(combat.hint_text).replace("  ·  ", " · ")
 	draw_multiline_string(_f_med, Vector2(14, 146), hint, HORIZONTAL_ALIGNMENT_LEFT, w, 16, 2, Color(UITheme.TEXT_DIM, 0.95))
 
 
@@ -306,7 +307,12 @@ func _draw_weapons() -> void:
 	draw_arc(c + Vector2(0, -22), 11.0, -PI * 0.5, -PI * 0.5 + TAU * ch, 24, ion_col, 2.0, true)
 	# Statuszeilen
 	var y := 196.0
-	var rows := [["BORDLASER", "BEREIT", UITheme.CYAN, laser],
+	var lval := "BEREIT"
+	var lcol := UITheme.CYAN
+	if GameState.laser_limited():   # [0.14.8] Laser-Überlastung: Balken im Speicher
+		lval = "%d / %d" % [GameState.laser_bars, Config.laser_bars_max]
+		lcol = UITheme.CYAN if GameState.laser_bars > 0 else UITheme.RED
+	var rows := [["BORDLASER", lval, lcol, laser],
 		["IONEN-KANONE", "BEREIT" if ch >= 1.0 else "LÄDT %.1f s" % ((1.0 - ch) * Config.ion_cooldown), ion_col, combat.weapon == CombatBase.Weapon.ION]]
 	if Config.enemy_system_enabled:
 		rows.append(["BOMBEN", "%d / %d" % [GameState.bombs, Config.bombs_max], UITheme.AMBER, false])

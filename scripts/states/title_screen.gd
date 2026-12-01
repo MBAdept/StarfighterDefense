@@ -206,7 +206,7 @@ func _build_ui() -> void:
 
 func _update_difficulty_label() -> void:
 	if is_instance_valid(_diff_label):
-		_diff_label.text = "Schwierigkeit: %s  ·  ändern unter Optionen" % Settings.difficulty_name()
+		UITheme.set_text(_diff_label, "Schwierigkeit: %s  ·  ändern unter Optionen" % Settings.difficulty_name())
 
 
 func _open(c: Control) -> void:
@@ -215,6 +215,7 @@ func _open(c: Control) -> void:
 	menu.visible = false
 	c.closed.connect(func():
 		_sub = null
+		UITheme.retranslate(ui)   # [0.14.8] nach einem Sprachwechsel in den Optionen
 		menu.visible = true
 		menu.get_child(0).grab_focus()
 	)

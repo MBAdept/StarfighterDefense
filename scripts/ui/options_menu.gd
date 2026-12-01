@@ -5,12 +5,21 @@ extends Control
 signal closed
 
 var _first: Control
+var _lang_opt: Control
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UITheme.get_theme()
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_build()
+	await get_tree().process_frame
+	if _first:
+		_first.grab_focus()
+
+
+## [0.14.8] Aufbau ausgelagert: Nach einem Sprachwechsel wird das Menü in der neuen Sprache neu aufgebaut.
+func _build() -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0.01, 0.03, 0.78)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -54,6 +63,8 @@ func _ready() -> void:
 	_check(grid, "Pfeile zu Gegnern außerhalb der Sicht", "offscreen_indicators")
 	_check(grid, "Planetenscanner dreht mit Flugrichtung", "scanner_heading_up")
 	_section(grid, "SPIEL")
+	_lang_opt = _choice(grid, "Sprache", "language", Settings.LANGUAGE_NAMES, Settings.LANGUAGE_VALUES)
+	(_lang_opt as OptionButton).item_selected.connect(func(_i): _on_language_changed.call_deferred())
 	_choice(grid, "Orbit-Start: Fighter", "orbit_fighters", ["9 Fighter", "12 Fighter"], [9, 12])
 	_check(grid, "Schwadron mit nur 1 Zerstörer fliegt im Dritteltempo", "single_destroyer_slow")
 	var dvals := []
@@ -63,7 +74,8 @@ func _ready() -> void:
 	(dopt as OptionButton).tooltip_text = _difficulty_help()
 	# [0.14.0] Beschreibung der Stufe sichtbar unter der Auswahl (auch für Tastatur/Gamepad, ohne Tooltip)
 	_row_label(grid, "")
-	var dl := UITheme.label(Config.difficulty_desc(Settings.difficulty), 18, UITheme.TEXT_DIM)
+	var dl := UITheme.label("", 18, UITheme.TEXT_DIM)
+	dl.text = Config.difficulty_desc(Settings.difficulty)   # schon übersetzt (Platzhalter eingesetzt)
 	dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dl.custom_minimum_size = Vector2(520, 0)
 	grid.add_child(dl)
@@ -87,9 +99,18 @@ func _ready() -> void:
 	var back := UITheme.button("ZURÜCK", _close)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	vb.add_child(back)
+
+
+## Sprachwechsel: Menü in der neuen Sprache neu aufbauen, Fokus bleibt auf der Sprachauswahl.
+func _on_language_changed() -> void:
+	for c in get_children():
+		remove_child(c)
+		c.queue_free()
+	_first = null
+	_build()
 	await get_tree().process_frame
-	if _first:
-		_first.grab_focus()
+	if is_instance_valid(_lang_opt):
+		_lang_opt.grab_focus()
 
 
 func _scroll_to_end(scroll: ScrollContainer) -> void:
@@ -132,11 +153,11 @@ func _check(grid: GridContainer, text: String, key: String) -> Control:
 	_row_label(grid, text)
 	var c := CheckButton.new()
 	c.button_pressed = Settings.get(key)
-	c.text = "AN" if c.button_pressed else "AUS"
+	UITheme.set_text(c, "AN" if c.button_pressed else "AUS")
 	c.focus_mode = Control.FOCUS_ALL
 	c.toggled.connect(func(on):
 		Settings.set(key, on)
-		c.text = "AN" if on else "AUS"
+		UITheme.set_text(c, "AN" if on else "AUS")
 		Settings.apply()
 		Audio.ui("ui_select")
 	)
@@ -147,8 +168,7 @@ func _check(grid: GridContainer, text: String, key: String) -> Control:
 func _choice(grid: GridContainer, text: String, key: String, labels: Array, values: Array) -> Control:
 	_row_label(grid, text)
 	var o := OptionButton.new()
-	for i in labels.size():
-		o.add_item(labels[i], i)
+	UITheme.set_items(o, labels)
 	o.selected = maxi(values.find(Settings.get(key)), 0)
 	o.focus_mode = Control.FOCUS_ALL
 	o.item_selected.connect(func(i):
@@ -163,7 +183,7 @@ func _choice(grid: GridContainer, text: String, key: String, labels: Array, valu
 ## Beschreibung der gewählten Stufe (Tooltip; Struktur der Stufe gilt ab der nächsten Partie).
 func _difficulty_help() -> String:
 	var lvl: Dictionary = Config.difficulty_level(Settings.difficulty)
-	return "%s: %s" % [lvl.name, Config.difficulty_desc(Settings.difficulty)]
+	return "%s: %s" % [I18n.t(lvl.name), Config.difficulty_desc(Settings.difficulty)]
 
 
 func _close() -> void:

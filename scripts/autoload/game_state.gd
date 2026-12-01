@@ -142,6 +142,15 @@ var next_squadron_id := 1
 var events: Array = []          ## [{t, text, sev}]
 var stats := {}
 var _changed_accum := 0.0
+## [0.14.8] Laser-Überlastung: 0 = Dauerfeuer, 1–4 = schlechteste Energiestufe seit dem letzten Andocken
+var laser_tier := 0
+var laser_bars := 8                 ## verfügbare Balken (nur ab Stufe 1 von Bedeutung)
+var _laser_bar_t := 0.0
+## [0.14.8] Angedockt und tanken (Energie, Bomben) – läuft auch bei offener Karte weiter
+var dock_refuel := false
+var _dock_refuel_t := 0.0
+var _dock_bomb_t := 0.0
+signal dock_refuel_step(kind: String)   ## "energy" oder "bomb" – für die Klänge der Kampfszene
 
 
 func _ready() -> void:
@@ -154,6 +163,8 @@ func _ready() -> void:
 # =============================================================================================
 func new_game() -> void:
 	Config.apply_difficulty(Settings.difficulty)   # Stufe beim Start festlegen (gilt für die ganze Partie)
+	laser_reset()
+	dock_refuel = false
 	rng.randomize()
 	running = false
 	sim_time = 0.0
@@ -362,6 +373,109 @@ func total_flaks() -> int:
 	return n
 
 
+## Höchstzahl gleichzeitig unterwegs in einem Feindsystem – [Vorgabe 0.14.8] Ixmora auf Experte eigene Grenze.
+func system_max_squadrons(sys: int) -> int:
+	if sys == 2 and Config.second_system_max_squadrons >= 0:
+		return Config.second_system_max_squadrons
+	return Config.enemy_system_max_squadrons
+
+
+# =============================================================================================
+#  [Vorgabe 0.14.8] Laser-Überlastung
+# =============================================================================================
+## Energiestufe des Lasers: 0 = Dauerfeuer (ab laser_overload_energy), 1–4 = unter 70 / 60 / 40 / 30 %.
+func laser_tier_for(e: float) -> int:
+	if e >= Config.laser_overload_energy:
+		return 0
+	var t := 1
+	for lim in Config.laser_tier_energy:
+		if e < float(lim):
+			t += 1
+	return mini(t, 4)
+
+
+## Sekunden je nachgeladenem Balken in der aktuellen Stufe.
+func laser_bar_interval() -> float:
+	if laser_tier <= 0:
+		return 0.0
+	var arr: Array = Config.laser_bar_time
+	return float(arr[clampi(laser_tier - 1, 0, arr.size() - 1)])
+
+
+func laser_limited() -> bool:
+	return Config.laser_overload and laser_tier > 0
+
+
+func laser_can_fire() -> bool:
+	return not laser_limited() or laser_bars >= 1
+
+
+func laser_fired() -> void:
+	if laser_limited():
+		laser_bars = maxi(laser_bars - 1, 0)
+
+
+## Andocken an einer Station: Dauerfeuer, volle Balken.
+func laser_reset() -> void:
+	laser_tier = 0
+	laser_bars = Config.laser_bars_max
+	_laser_bar_t = 0.0
+
+
+func _update_laser(delta: float) -> void:
+	if not Config.laser_overload:
+		return
+	laser_tier = maxi(laser_tier, laser_tier_for(energy))   # nur schlechter – der Stern bessert nichts
+	if laser_tier == 0 or laser_bars >= Config.laser_bars_max:
+		laser_bars = mini(laser_bars, Config.laser_bars_max) if laser_tier > 0 else Config.laser_bars_max
+		_laser_bar_t = 0.0
+		return
+	_laser_bar_t += delta
+	var iv := maxf(laser_bar_interval(), 0.05)
+	while _laser_bar_t >= iv and laser_bars < Config.laser_bars_max:
+		_laser_bar_t -= iv
+		laser_bars += 1
+
+
+# =============================================================================================
+#  [0.14.8] Tanken an der Station – unabhängig von der Kampfszene, damit es bei offener Karte weiterläuft
+# =============================================================================================
+func start_dock_refuel() -> void:
+	dock_refuel = true
+	_dock_refuel_t = 0.0
+	_dock_bomb_t = 0.0
+
+
+func dock_refuel_complete() -> bool:
+	return energy >= Config.energy_max - 0.01 and (bombs >= Config.bombs_max or not Config.enemy_system_enabled)
+
+
+func _update_dock_refuel(delta: float) -> void:
+	if not dock_refuel:
+		return
+	if player_loc != Loc.STATION or game_over:
+		dock_refuel = false
+		return
+	# [ORIGINAL] ca. 10 % pro Sekunde, sichtbar in 5-%-Schritten
+	_dock_refuel_t += delta
+	var step_time := Config.refuel_step / Config.refuel_rate
+	while _dock_refuel_t >= step_time and energy < Config.energy_max - 0.01:
+		_dock_refuel_t -= step_time
+		var before := energy
+		var target_e := minf(Config.energy_max, floorf(energy / Config.refuel_step + 0.001) * Config.refuel_step + Config.refuel_step)
+		change_energy(target_e - before)
+		stats.energy_refueled += target_e - before
+		dock_refuel_step.emit("energy")
+	# [Vorgabe] Bomben werden – wie Energie – nur an eigenen Stationen aufgefüllt
+	_dock_bomb_t += delta
+	while _dock_bomb_t >= Config.bomb_refill_time and bombs < Config.bombs_max:
+		_dock_bomb_t -= Config.bomb_refill_time
+		refill_bomb()
+		dock_refuel_step.emit("bomb")
+	if dock_refuel_complete():
+		dock_refuel = false
+
+
 ## [Vorgabe 0.14.5] Flak mit der Ionen-Kanone zerstört.
 func on_flak_destroyed(p: PlanetData, idx: int) -> void:
 	if idx < 0 or idx >= p.flak_alive.size() or not p.flak_alive[idx]:
@@ -407,6 +521,9 @@ func start_campaign() -> void:
 func _process(delta: float) -> void:
 	if in_game and not game_over:
 		play_time += delta
+		# [0.14.8] Laser und Tanken an der Station laufen auch bei offener Karte und schon im Orbit-Kampf
+		_update_laser(delta)
+		_update_dock_refuel(delta)
 	if not running or game_over:
 		return
 	var dt := delta * time_scale
@@ -462,7 +579,7 @@ func _update_production(sys: int, dt: float) -> void:
 	if not enemy_production_active(sys):
 		_log_production_stop(sys)
 		return
-	if system_squadrons(sys).size() >= Config.enemy_system_max_squadrons:
+	if system_squadrons(sys).size() >= system_max_squadrons(sys):
 		return
 	var prog := _production(sys) + dt / maxf(current_production_interval(sys), 1.0)
 	if prog >= 1.0:
@@ -534,7 +651,7 @@ func enemy_production_rate(sys := 1) -> float:
 
 ## Restzeit bis zum nächsten Start in einem Feindsystem (s); -1 = kein Start (gestoppt oder Höchstzahl erreicht).
 func next_launch_eta(sys := 1) -> float:
-	if not enemy_production_active(sys) or system_squadrons(sys).size() >= Config.enemy_system_max_squadrons:
+	if not enemy_production_active(sys) or system_squadrons(sys).size() >= system_max_squadrons(sys):
 		return -1.0
 	return (1.0 - _production(sys)) * current_production_interval(sys)
 
@@ -1783,13 +1900,14 @@ func pay_jump(to: Vector2) -> void:
 ## Bei gestörter Kommunikation fehlen Meldungen von außen teilweise ganz, die übrigen sind verstümmelt
 ## (fest pro Meldung, kein Flackern). Die Karte selbst bleibt korrekt.
 func log_event(text: String, sev: int = Sev.INFO, kind := "", ref := -1, local := false) -> void:
-	var e := {"t": sim_time, "text": text, "sev": sev, "shown": text, "lost": false}
+	var shown := I18n.t(text)   # [0.14.8] angezeigter Text in der Spielsprache ("text" bleibt deutsch)
+	var e := {"t": sim_time, "text": text, "sev": sev, "shown": shown, "lost": false}
 	if damage == "comms" and not local and not _event_here(kind, ref):
 		if rng.randf() < Config.damage_comms_lost:
 			e.lost = true
 			e.shown = ""
 		else:
-			e.shown = garble(text, Config.damage_comms_garble, rng.randi())
+			e.shown = garble(shown, Config.damage_comms_garble, rng.randi())
 	events.append(e)
 	if events.size() > 40:
 		events.pop_front()

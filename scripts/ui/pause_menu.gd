@@ -49,6 +49,7 @@ func _open_sub(c: Control, from_idx: int) -> void:
 	add_child(c)
 	c.closed.connect(func():
 		_sub = null
+		UITheme.retranslate(self)   # [0.14.8] nach einem Sprachwechsel in den Optionen
 		_center.visible = true
 		(_box.get_child(from_idx) as Control).grab_focus()
 	)
@@ -62,13 +63,13 @@ func _resume() -> void:
 func _to_title() -> void:
 	if not _quit_armed:
 		_quit_armed = true
-		_quit_btn.text = "WIRKLICH BEENDEN? (AUSWERTUNG)"
+		UITheme.set_text(_quit_btn, "WIRKLICH BEENDEN? (AUSWERTUNG)")
 		var tw := create_tween()
 		tw.tween_interval(4.0)
 		tw.tween_callback(func():
 			_quit_armed = false
 			if is_instance_valid(_quit_btn):
-				_quit_btn.text = "SPIEL BEENDEN"
+				UITheme.set_text(_quit_btn, "SPIEL BEENDEN")
 		)
 		return
 	closed.emit()

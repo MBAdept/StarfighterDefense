@@ -25,6 +25,8 @@ var weapon := Weapon.LASER
 var weapon_manual := Weapon.LASER
 var laser_cd := 0.0
 var ion_cd := 0.0
+var _click_cd := 0.0                ## [0.14.8] Abstand der Klickgeräusche bei leerem Laser-Speicher
+var _frozen_at := -1.0              ## [0.14.8] Spielzeit beim Einfrieren (Karte): die Ionen-Kanone lädt weiter
 var bomb_cd := 0.0
 var aim_target: Enemy = null
 var locked := false
@@ -177,7 +179,12 @@ func set_frozen(f: bool) -> void:
 	camera.current = not f
 	if f:
 		Audio.stop_all_loops(0.15)
+		_frozen_at = GameState.play_time
 	else:
+		# [Vorgabe 0.14.8] Nachladen läuft bei offener Karte weiter: die Zeit dort zählt für die Ionen-Kanone
+		if _frozen_at >= 0.0:
+			ion_cd -= maxf(GameState.play_time - _frozen_at, 0.0)
+			_frozen_at = -1.0
 		_unfreeze_frame = Engine.get_process_frames()
 		Audio.loop_start("engine", "engine_loop", 0.0, 0.5)
 		_on_unfrozen()
@@ -327,6 +334,7 @@ func _update_weapons(delta: float) -> void:
 	var was_ready := ion_cd <= 0.0
 	laser_cd -= delta
 	ion_cd -= delta
+	_click_cd -= delta
 	bomb_cd -= delta
 	if not was_ready and ion_cd <= 0.0:
 		Audio.sfx("ion_ready", 0.0)
@@ -351,6 +359,13 @@ func _update_weapons(delta: float) -> void:
 	if weapon == Weapon.LASER:
 		if Input.is_action_pressed("fire") and laser_cd <= 0.0:
 			laser_cd = Config.laser_fire_interval
+			# [Vorgabe 0.14.8] Laser-Überlastung: leerer Speicher → nur ein trockenes Klicken (keine Einblendung)
+			if not GameState.laser_can_fire():
+				if _click_cd <= 0.0:
+					_click_cd = 0.32
+					Audio.sfx("bomb_empty" if Audio.has_sound("bomb_empty") else "ui_error", -7.0, 1.6, 0.05, "SFX")
+				return
+			GameState.laser_fired()
 			var conv := aim_target.distance_to_player() if aim_target else 80.0
 			shots.fire_laser(camera.global_position, -camera.global_transform.basis.z, clampf(conv, 20.0, 250.0))
 			Audio.sfx("laser", 0.0, 1.0, 0.05, "SFX", 3)

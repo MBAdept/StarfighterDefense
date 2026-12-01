@@ -275,7 +275,11 @@ func _build_osk() -> Control:
 ## Taste der Bildschirmtastatur: Knopf-Stil mit schmalen Innenrändern (UITheme.button ist für breite Menüknöpfe).
 func _osk_key(text: String, cb: Callable, min_size: Vector2) -> Button:
 	var b := Button.new()
-	b.text = text
+	if text.length() > 1:
+		UITheme.set_text(b, text)   # LEER / LÖSCHEN / EINTRAGEN
+	else:
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		b.text = text
 	b.focus_mode = Control.FOCUS_ALL
 	b.custom_minimum_size = min_size
 	b.add_theme_font_size_override("font_size", 24)

@@ -49,7 +49,7 @@ func _on_alert(kind: String, ref: int) -> void:
 
 
 func push(text: String, sev: int) -> void:
-	_items.append({"text": text, "sev": sev, "t": 0.0})
+	_items.append({"text": I18n.t(text), "sev": sev, "t": 0.0})
 	if _items.size() > 4:
 		_items.pop_front()
 
