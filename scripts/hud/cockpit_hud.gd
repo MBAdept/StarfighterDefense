@@ -516,23 +516,13 @@ func _draw_weapon_tape(c: Vector2) -> void:
 	_gtext(Vector2(x - 6, top - 22), "WAFFE", _f_mono, 17, Color(HUD_COL, 0.75))
 	match combat.weapon:
 		CombatBase.Weapon.LASER:
+			# 12 Segmente, ungerade flackern beim Dauerfeuer (Hitze)
+			var heat := clampf(combat.laser_cd / Config.laser_fire_interval, 0.0, 1.0)
 			var col := UITheme.CYAN.lerp(Color(1, 1, 1), flash)
-			if GameState.laser_limited():
-				# [0.14.8] Laser-Überlastung: verfügbare Balken (gefüllt) im Speicher
-				var nb := Config.laser_bars_max
-				for i in nb:
-					var y := lerpf(bot, top, (i + 0.5) / nb)
-					var r := Rect2(Vector2(x, y - 7), Vector2(16, 14))
-					if i < GameState.laser_bars:
-						_ci.draw_rect(r, Color(col, 0.7))
-					_gbox(r, Color(col, 0.85 if i < GameState.laser_bars else 0.3), 1.2)
-			else:
-				# 12 Segmente, ungerade flackern beim Dauerfeuer (Hitze)
-				var heat := clampf(combat.laser_cd / Config.laser_fire_interval, 0.0, 1.0)
-				for i in 12:
-					var y := lerpf(bot, top, (i + 0.5) / 12.0)
-					var a := 0.8 - 0.55 * heat * float(i % 2)
-					_gl(Vector2(x, y), Vector2(x + 16, y), Color(col, a), 3.0)
+			for i in 12:
+				var y := lerpf(bot, top, (i + 0.5) / 12.0)
+				var a := 0.8 - 0.55 * heat * float(i % 2)
+				_gl(Vector2(x, y), Vector2(x + 16, y), Color(col, a), 3.0)
 		CombatBase.Weapon.ION:
 			var ch := combat.ion_charge()
 			var col2 := UITheme.GREEN if ch >= 1.0 else UITheme.AMBER
@@ -571,8 +561,6 @@ func _draw_weapon_block(c: Vector2) -> void:
 		CombatBase.Weapon.LASER:
 			if combat.bombs_allowed():
 				sub = "gegen Fighter · Q: Bomben (%d)" % GameState.bombs
-			elif GameState.laser_limited():
-				sub = "gegen Fighter"   # [0.14.8] kein Dauerfeuer mehr bis zum Andocken
 		CombatBase.Weapon.ION:
 			name = "IONEN-KANONE"
 			col = ION_COL

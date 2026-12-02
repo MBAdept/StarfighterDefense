@@ -115,9 +115,6 @@ var _h_flag_roll := true
 var _h_evade_t := 0.0
 var _h_evade_dir := Vector2.ZERO
 var _h_shot_plan := {}            ## Geschoss-ID → Reaktionszeit vor Einschlag (s), -1 = nicht ausweichen
-var ep_diag := false   ## [0.14.8] --ep_diag: Diagnosezeile EP_DIAG im Feindplaneten-Kampf (alle 10 s)
-var _diag_us := 0
-var _diag_t := 0.0   ## [0.14.8] Diagnose im Feindplaneten-Kampf (alle 10 s eine Zeile EP_DIAG)
 var _h_stat := {"ion_n": 0, "ion_err": 0.0, "laser_n": 0, "laser_err": 0.0, "max_cmd": 0.0, "flag_shots": 0}  ## Plausibilitätswerte
 var _h_near := 75.0               ## Planet: unter diesem Abstand zurücksetzen (je Ziel gewürfelt)
 var _h_far := 160.0               ## Planet: über diesem Abstand vorwärts fliegen
@@ -154,7 +151,6 @@ func apply_test_args(args: Dictionary) -> void:
 	raid_energy = float(args.get("raid_energy", raid_energy))
 	raid_return = float(args.get("raid_return", raid_return))
 	raid_patience = float(args.get("raid_patience", raid_patience))
-	ep_diag = args.has("ep_diag")
 
 
 func _mode_name() -> String:
@@ -250,15 +246,8 @@ func _no_target(sc: CombatBase, delta: float) -> void:
 func _fly(sc: CombatBase, delta: float) -> void:
 	var target: Enemy = null
 	var best := INF
-	var overflying := false
 	for e in sc.enemies:
 		if not is_instance_valid(e) or not e.alive or e is Flak:   # [0.14.5] Flaks bleiben stehen
-			continue
-		# [0.14.8] Planet: Fighter im Überflug (Sturzflug, über das Cockpit, Rückweg) nicht verfolgen. Sie liegen über
-		# der Schusslinie, und der Vorhalt ihrer Querbewegung – die nur durch die eigene Drehung entsteht – schaukelte
-		# sich mit leerem Laser-Speicher zum Dauerkreisel auf (der Fighter blieb dann regungslos vor dem Schiff).
-		if sc is PlanetCombat and e is Fighter and (e as Fighter).st in [Fighter.St.DIVE, Fighter.St.OVER, Fighter.St.RETURN]:
-			overflying = true
 			continue
 		var d: float = e.global_position.distance_to(sc.camera.global_position)
 		# Fighter zuerst (Weltraum), auf Planeten Zerstörer beim Bombardieren bevorzugen
@@ -271,11 +260,6 @@ func _fly(sc: CombatBase, delta: float) -> void:
 			best = pri
 			target = e
 	if target == null:
-		if overflying:
-			_release()
-			_release_steer()   # gedrückte Lenkung aus dem Bombenanflug lösen, sonst kreiselt das Schiff weiter
-			_decide_t = 0.0
-			return
 		_no_target(sc, delta)
 		return
 	_decide_t = 0.0
@@ -665,9 +649,6 @@ func _choose_jump() -> void:
 	# Systemschaden [0.12.0]: klemmender Bombenschacht vor dem nächsten Angriff, gestörte Sicht (Mensch) sofort reparieren
 	var dmg := GameState.damage
 	var repair_now := any_station and not threat and ((dmg == "bombs" and raid) or (dmg == "screen" and human))
-	# [0.14.8] Laser-Überlastung ab Stufe 2 (unter 60 %): an einer Station zurücksetzen statt am Stern tanken
-	if any_station and not threat and Config.laser_overload and GameState.laser_tier >= 2:
-		repair_now = true
 	var raid_possible := any_station or GameState.bombs >= mini(8, Config.bombs_max)
 	if energy < 45.0 or rearm or repair_now or (raid and raid_possible and not threat and energy < raid_energy):
 		var best: StationData = null
@@ -889,20 +870,6 @@ func _raid_planet() -> PlanetData:
 ## Gibt true zurück, wenn die Szene hier vollständig gesteuert wurde.
 func _enemy_planet(sc: PlanetCombat, delta: float) -> bool:
 	_switch_t -= delta
-	_diag_t += delta
-	if ep_diag and _diag_t > 10.0:
-		_diag_t = 0.0
-		var fl := []
-		for e in sc.enemies:
-			if is_instance_valid(e) and e.alive:
-				var lc: Vector3 = sc.camera.global_transform.basis.inverse() * (e.global_position - sc.camera.global_position)
-				fl.append("%d@%.0f st=%s l=(%.0f,%.0f,%.0f) v=%.0f" % [e.kind, Vector2(e.global_position.x, e.global_position.z).distance_to(sc.player_xz()),
-					str(e.get("st")), lc.x, lc.y, lc.z, (e.get("velocity") as Vector3).length() if e.get("velocity") != null else -1.0])
-		print("[%s] EP_DIAG weapon=%d manual=%d switch_t=%.1f bombs_allowed=%s bombs=%d dmg=%s cities=%d defenders=%d enemies=%s laser_bars=%d tier=%d fire_hold=%s nodes=%d eshots=%d pshots=%d usec=%d" % [
-			GameState.format_time(GameState.sim_time), sc.weapon, sc.weapon_manual, _switch_t, sc.bombs_allowed(), GameState.bombs,
-			GameState.damage, sc.planet.alive_cities(), sc.planet.defenders, fl, GameState.laser_bars, GameState.laser_tier, _fire_hold, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
-			sc.shots.enemy_shots.size(), sc.shots.player_shots.size(), Time.get_ticks_usec() - _diag_us])
-		_diag_us = Time.get_ticks_usec()
 	var fighters := 0
 	for e in sc.enemies:
 		if is_instance_valid(e) and e.alive and e.kind == Enemy.Kind.FIGHTER:

@@ -785,7 +785,7 @@ func _update_lamps() -> void:
 					on = UITheme.GREEN if combat.ion_charge() >= 1.0 else UITheme.AMBER
 			"laser":
 				if combat.weapon == CombatBase.Weapon.LASER and combat.fire_enabled:
-					on = UITheme.CYAN if GameState.laser_can_fire() else UITheme.AMBER   # [0.14.8] Speicher leer
+					on = UITheme.CYAN
 			"bombs":
 				if GameState.has_damage("bombs"):
 					on = UITheme.RED   # Systemschaden: Bombenschacht klemmt (Dauerlicht)

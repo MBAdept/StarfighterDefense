@@ -108,7 +108,6 @@ func _ready() -> void:
 	camera.rotation = Vector3(pitch, yaw, 0)
 	GameState.squadron_destroyed.connect(_on_squadron_destroyed)
 	GameState.squadron_at_station.connect(_on_squadron_at_station)
-	GameState.dock_refuel_step.connect(_on_dock_refuel_step)
 	match mode:
 		Mode.ORBIT:
 			var home := GameState.home_planet()
@@ -605,11 +604,6 @@ func _spawn_wave() -> void:
 			f.fire_rate_factor = Config.reception_fire_rate_factor
 			f.burst_shots = Config.reception_burst_shots
 			f.damage = Config.enemy_fighter_damage
-		elif _home_advantage():
-			# [Vorgabe 0.14.8] Heimvorteil (Experte): in Ixmora abgefangene Schwadrone kämpfen wie Planetenverteidiger
-			f.fire_rate_factor = Config.enemy_defender_fire_rate_factor
-			f.burst_shots = Config.enemy_defender_burst_shots
-			f.damage = Config.enemy_fighter_damage
 		var local := Vector3(randf_range(-55, 55) + (float(i) - (n - 1) * 0.5) * 30.0, randf_range(-12, 28), -randf_range(170, 230))
 		add_enemy(f, camera.global_position + cb * local)
 		if counted:
@@ -683,11 +677,6 @@ func _start_squadron_fight(intro: bool) -> void:
 			hud.show_message(squadron.name.to_upper(), _composition_text(squadron), 2.6, UITheme.RED)
 	else:
 		phase = Phase.DONE
-
-
-## [Vorgabe 0.14.8] Heimvorteil: Schwadron im zweiten Feindsystem (Ixmora) abgefangen, nur mit second_home_advantage.
-func _home_advantage() -> bool:
-	return Config.second_home_advantage and mode == Mode.SQUADRON and squadron != null and squadron.system == 2
 
 
 func _composition_text(sq: SquadronData) -> String:
@@ -818,7 +807,6 @@ func _on_squadron_destroyed(sq: SquadronData) -> void:
 #  Station: Verteidigung, Andocken, Tanken
 # =============================================================================================
 func _start_station_defense() -> void:
-	GameState.dock_refuel = false   # [0.14.8] Angriff unterbricht das Tanken
 	phase = Phase.FIGHTERS
 	wave_timer = 1.8
 	_station_was_occupied = station != null and station.occupied
@@ -905,10 +893,6 @@ func _update_docking(delta: float) -> void:
 				bomb_t = 0.0
 				# [Vorgabe 0.12.0] Systemschäden werden nur an Stationen repariert – sofort beim Andocken
 				_repaired = GameState.repair()
-				# [Vorgabe 0.14.8] Andocken setzt die Laser-Überlastung zurück; getankt wird im GameState (läuft auch
-				# bei offener Karte weiter)
-				GameState.laser_reset()
-				GameState.start_dock_refuel()
 				if _repaired != "":
 					Audio.sfx("repair_done" if Audio.has_sound("repair_done") else "refuel_complete", -2.0)
 				if _refuel_complete():
@@ -922,25 +906,28 @@ func _update_docking(delta: float) -> void:
 					else:
 						hud.show_message("TANKEN", what, 1.5, UITheme.CYAN)
 		Phase.REFUEL:
-			# [0.14.8] Energie und Bomben füllt GameState auf (_update_dock_refuel) – hier nur der Abschluss
-			if not GameState.dock_refuel and not _refuel_complete():
-				GameState.start_dock_refuel()   # z. B. nach einem Treffer beim Andocken: weiter tanken
+			# [ORIGINAL] ca. 10 % pro Sekunde, sichtbar in 5-%-Schritten
+			refuel_t += delta
+			var step_time := Config.refuel_step / Config.refuel_rate
+			while refuel_t >= step_time and phase == Phase.REFUEL and GameState.energy < Config.energy_max - 0.01:
+				refuel_t -= step_time
+				var before := GameState.energy
+				var target_e := minf(Config.energy_max, floorf(GameState.energy / Config.refuel_step + 0.001) * Config.refuel_step + Config.refuel_step)
+				GameState.change_energy(target_e - before)
+				GameState.stats.energy_refueled += target_e - before
+				Audio.sfx("refuel_tick", 0.0, 0.9 + GameState.energy / Config.energy_max * 0.4)
+			# [Vorgabe] Bomben werden – wie Energie – nur an eigenen Stationen aufgefüllt
+			bomb_t += delta
+			while bomb_t >= Config.bomb_refill_time and GameState.bombs < Config.bombs_max:
+				bomb_t -= Config.bomb_refill_time
+				GameState.refill_bomb()
+				Audio.sfx("refuel_tick", -3.0, 1.35)
 			if _refuel_complete():
 				_refuel_done()
 
 
 func _refuel_complete() -> bool:
-	return GameState.dock_refuel_complete()
-
-
-## [0.14.8] Tank-Klänge zu den Schritten aus GameState (bei offener Karte still).
-func _on_dock_refuel_step(kind: String) -> void:
-	if frozen or not is_inside_tree():
-		return
-	if kind == "energy":
-		Audio.sfx("refuel_tick", 0.0, 0.9 + GameState.energy / Config.energy_max * 0.4)
-	else:
-		Audio.sfx("refuel_tick", -3.0, 1.35)
+	return GameState.energy >= Config.energy_max - 0.01 and (GameState.bombs >= Config.bombs_max or not Config.enemy_system_enabled)
 
 
 func _refuel_done() -> void:

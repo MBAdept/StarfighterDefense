@@ -307,12 +307,7 @@ func _draw_weapons() -> void:
 	draw_arc(c + Vector2(0, -22), 11.0, -PI * 0.5, -PI * 0.5 + TAU * ch, 24, ion_col, 2.0, true)
 	# Statuszeilen
 	var y := 196.0
-	var lval := "BEREIT"
-	var lcol := UITheme.CYAN
-	if GameState.laser_limited():   # [0.14.8] Laser-Überlastung: Balken im Speicher
-		lval = "%d / %d" % [GameState.laser_bars, Config.laser_bars_max]
-		lcol = UITheme.CYAN if GameState.laser_bars > 0 else UITheme.RED
-	var rows := [["BORDLASER", lval, lcol, laser],
+	var rows := [["BORDLASER", "BEREIT", UITheme.CYAN, laser],
 		["IONEN-KANONE", "BEREIT" if ch >= 1.0 else "LÄDT %.1f s" % ((1.0 - ch) * Config.ion_cooldown), ion_col, combat.weapon == CombatBase.Weapon.ION]]
 	if Config.enemy_system_enabled:
 		rows.append(["BOMBEN", "%d / %d" % [GameState.bombs, Config.bombs_max], UITheme.AMBER, false])

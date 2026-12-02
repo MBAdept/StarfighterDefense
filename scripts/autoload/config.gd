@@ -58,28 +58,24 @@ const DIFFICULTY_LEVELS := [
 	{"key": "normal", "name": "Normal",
 		"desc": "Wie Anfänger, aber 3 Schwadrone zu Beginn und 1 Flak je Feindplanet – die Stärke des Gegners steht nur noch auf der Karte, nicht im Kampf",
 		"values": {"difficulty_scale": 1.0, "initial_squadrons": 3, "enemy_city_count_min": 6, "enemy_city_count_max": 8,
-			"enemy_home_city_count": 12, "enemy_planet_area_factor": 1.0, "combat_intel": false, "fighter_wave_info": 0, "flak_count": 1,
-			"laser_overload": true, "laser_bar_time": [0.4, 0.8, 1.0, 1.2]}},
+			"enemy_home_city_count": 12, "enemy_planet_area_factor": 1.0, "combat_intel": false, "fighter_wave_info": 0, "flak_count": 1}},
 	{"key": "fortgeschritten", "name": "Fortgeschritten",
 		"desc": "4 Schwadrone zu Beginn, 15–17 Städte je Feindplanet (Heimatwelt 20), weiter verteilt, 1 Flak je Feindplanet – Stärke des Gegners nur auf der Karte",
 		"values": {"difficulty_scale": 1.0, "initial_squadrons": 4, "enemy_city_count_min": 15, "enemy_city_count_max": 17,
 			"enemy_home_city_count": 20, "enemy_planet_area_factor": 1.45, "combat_intel": false, "fighter_wave_info": 0,
-			"flak_count": 1, "laser_overload": true, "laser_bar_time": [0.5, 0.9, 1.2, 1.5]}},
+			"flak_count": 1}},
 	{"key": "hart", "name": "Hart",
 		"desc": "Wie Fortgeschritten, Schwadrone in Helion 10 % schneller, Fighter-Wellen bis 4, 2 Flaks je Feindplanet – kann Vorrhal keine Schwadrone mehr bauen, greift ein zweites Feindsystem an",
 		"values": {"difficulty_scale": 1.0, "initial_squadrons": 4, "enemy_city_count_min": 15, "enemy_city_count_max": 17,
 			"enemy_home_city_count": 20, "enemy_planet_area_factor": 1.45, "squadron_speed_factor": 1.1, "second_system_mode": 1,
 			"combat_intel": false, "fighter_wave_info": 0, "fighters_per_wave": 4, "enemy_reinforce_max": 4, "flak_count": 2,
-			"enemy_transit_speed_factor": 1.5, "second_transit_speed_factor": 1.8,
-			"laser_overload": true, "laser_bar_time": [0.7, 0.9, 1.2, 1.5]}},
+			"enemy_transit_speed_factor": 1.5, "second_transit_speed_factor": 1.8}},
 	{"key": "experte", "name": "Experte",
 		"desc": "Wie Hart, aber Fighter-Wellen bis 5 und 3 Flaks je Feindplanet – das zweite Feindsystem greift schon an, sobald in Helion erstmals {empty_time} s lang {empty_max} unterwegs ist",
 		"values": {"difficulty_scale": 1.0, "initial_squadrons": 4, "enemy_city_count_min": 15, "enemy_city_count_max": 17,
 			"enemy_home_city_count": 20, "enemy_planet_area_factor": 1.45, "squadron_speed_factor": 1.1, "second_system_mode": 2,
 			"combat_intel": false, "fighter_wave_info": 0, "fighters_per_wave": 5, "enemy_reinforce_max": 5, "flak_count": 3,
-			"enemy_transit_speed_factor": 1.8, "second_transit_speed_factor": 2.5,
-			"laser_overload": true, "laser_bar_time": [0.9, 1.2, 1.5, 2.0], "second_home_advantage": true,
-			"second_system_max_squadrons": 5}},
+			"enemy_transit_speed_factor": 1.8, "second_transit_speed_factor": 2.5}},
 ]
 
 # ---------------------------------------------------------------------------------------------
@@ -163,16 +159,6 @@ var evasion_hit_factor := 0.55          ## [FREI] Trefferchance des Gegners × F
 #  Waffen
 # ---------------------------------------------------------------------------------------------
 var laser_fire_interval := 0.13         ## [ORIGINAL] Bordlaser: schnelle Schussfolge
-## [Vorgabe 0.14.8] Laser-Überlastung (die Stufe schaltet sie ab Normal ein): Bis laser_overload_energy % Energie
-## Dauerfeuer wie bisher. Fällt die Energie darunter, kostet jeder Schuss einen von laser_bars_max Balken; die Balken
-## laden nach laser_bar_time nach – je Energiestufe [unter 70, unter 60, unter 40, unter 30 %]. Es gilt die schlechteste
-## Stufe seit dem letzten Andocken: Erst das Andocken an einer Station setzt den Laser zurück (Dauerfeuer, volle
-## Balken), Tanken am Stern nicht. Leerer Speicher: nur ein trockenes Klicken. Auch bei offener Karte wird nachgeladen.
-var laser_overload := false
-var laser_overload_energy := 70.0       ## [Vorgabe 0.14.8] bis hierher Dauerfeuer (%)
-var laser_tier_energy := [60.0, 40.0, 30.0]   ## [Vorgabe 0.14.8] Grenzen der Stufen 2, 3, 4 (unter … %)
-var laser_bars_max := 8                 ## [Vorgabe 0.14.8] Balken im Speicher
-var laser_bar_time := [0.7, 0.9, 1.2, 1.5]    ## [Vorgabe 0.14.8] s je Balken in Stufe 1–4 (Hart; die Stufe setzt die Werte)
 var laser_speed := 400.0                ## [FREI]
 var laser_range := 420.0                ## [FREI]
 var laser_hit_tolerance := 0.6          ## [FREI] zusätzlicher Trefferradius (m) – macht Zielen fairer (kleiner = schwerer; bis 0.10.1: 1,4)
@@ -425,11 +411,6 @@ var enemy_production_slowdown := 0.15   ## [FREI, Vorgabe "spürbar langsamer"] 
 var enemy_production_ref_cities := 28   ## [Vorgabe 0.13.0] … bezogen auf 28 äußere Städte: bei mehr Städten (Fortgeschritten) wirkt
 										## jede einzelne entsprechend schwächer – die Bremse verläuft nach dem Anteil zerstörter Städte
 var enemy_system_max_squadrons := 3     ## [FREI] höchstens so viele Schwadrone gleichzeitig in einem Feindsystem unterwegs (je System)
-## [Vorgabe 0.14.8] Experte: in Ixmora bis zu so viele gleichzeitig unterwegs (< 0 = enemy_system_max_squadrons)
-var second_system_max_squadrons := -1
-## [Vorgabe 0.14.8] Experte: Heimvorteil – in Ixmora abgefangene Schwadrone kämpfen so heftig wie Planetenverteidiger
-## (Feuerrate × enemy_defender_fire_rate_factor, Feuerstoß enemy_defender_burst_shots, Schaden enemy_fighter_damage)
-var second_home_advantage := false
 ## [FREI] im eigenen System fliegen Schwadrone schneller (Transit zum Sprungpunkt). [Vorgabe 0.14.5] Transit 80 % langsamer
 ## als bis 0.14.4 (2,5 mit dem alten Tempo): Vorrhal vom Planeten zum Sprungpunkt ~6–18 min.
 ## [Vorgabe 0.14.7] Die Stufe setzt ihn: Hart 1,5, Experte 1,8 (Vorrhal ~4–12 bzw. ~3–10 min), darunter 1,0.

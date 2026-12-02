@@ -73,9 +73,8 @@ Tipps:
 - **Tempo**: Auf Hart und Experte fliegen die Schwadrone **in Helion 10 % schneller**. In den Feindsystemen fliegen sie auf dem Weg zum Sprungpunkt deutlich schneller als auf den Stufen darunter (ab 0.14.7). Ein normales Schwadron braucht auf Hart in Vorrhal 4–12 und in Ixmora 3–10 Minuten, auf Experte 3–10 bzw. 2,5–7 Minuten (`enemy_transit_speed_factor` Hart 1,5 / Experte 1,8, `second_transit_speed_factor` Hart 1,8 / Experte 2,5).
 - **Kein Empfangskomitee.** Verteidiger, Verstärkung, Bomben und Produktion funktionieren wie in Vorrhal. Am Stern Ixmora kann man ebenfalls schnell tanken.
 - **Stadtabwehr** (ab 0.14.7): Jede intakte Stadt in Ixmora hat einen Abwehrknoten, eine leuchtende Kugel über der Stadt. Er schießt wie ein Fighter im Feindsystem: 1,6 Energie je Treffer, alle 3,6–6,5 Sekunden ein Schuss, Trefferchance 45 %, Ausweichen halbiert sie. Er feuert aber in jede Richtung, sobald du näher als **200 m** bist. Liegen mehrere Städte nah beieinander, schießen mehrere. Die Abwehr ist nicht einzeln zerstörbar, sie schweigt erst, wenn die Stadt zerbombt ist (`second_city_defense`, `city_defense_range`).
-- **Grenze in Helion**: Die Grenze von **6 Schwadronen im Helion-System** gilt ab 0.14.5 **nur für Schwadrone aus Vorrhal**. Schwadrone aus Ixmora springen immer und zählen nicht mit. Es gibt für sie keine Obergrenze, nur ihre Produktion bremst sie (höchstens 3 gleichzeitig in Ixmora unterwegs, auf Experte 5, ab 0.14.8). Die Karte zeigt z. B. „4 / 6 +2“: 4 aus Vorrhal, dazu 2 aus Ixmora. Schwadrone aus Ixmora tauchen in Helion unten rechts auf.
+- **Grenze in Helion**: Die Grenze von **6 Schwadronen im Helion-System** gilt ab 0.14.5 **nur für Schwadrone aus Vorrhal**. Schwadrone aus Ixmora springen immer und zählen nicht mit. Es gibt für sie keine Obergrenze, nur ihre Produktion bremst sie (höchstens 3 gleichzeitig in Ixmora unterwegs). Die Karte zeigt z. B. „4 / 6 +2“: 4 aus Vorrhal, dazu 2 aus Ixmora. Schwadrone aus Ixmora tauchen in Helion unten rechts auf.
 - **Eigene Schiffe** (ab 0.14.5): Ixmora fliegt eigene Modelle, sichelförmige Fighter, Zerstörer mit Sichelbug und ein Flaggschiff, das von einer aufrechten Sichel umrahmt ist. Zerstörerfarbe (Schildstärke) und rosa Quadrat bleiben wie gewohnt. Die Ixmora-Fighter schießen mit einem tieferen, basslastigen Laser.
-- **Heimvorteil auf Experte** (ab 0.14.8): Fängst du ein Schwadron in Ixmora ab, kämpfen seine Fighter wie die Verteidiger eines Feindplaneten: Sie feuern 2,5-mal so oft, mit Doppelschuss und 1,6 Energie je Treffer. Außerdem sind dort bis zu **5 statt 3 Schwadrone** gleichzeitig unterwegs. Auf Hart und in Vorrhal bleibt alles wie bisher (`second_home_advantage`, `second_system_max_squadrons`).
 - **Q/Tab auf der Karte** blättert durch Helion, Vorrhal und Ixmora (nur Ansicht). Springen kannst du nur im eigenen System.
 - Die Auswertung zeigt, wann Ixmora angriff und wie viele seiner Städte zerbombt wurden.
 
@@ -87,7 +86,7 @@ Die Stufe wählst du unter **Optionen → Schwierigkeit**. Das Titelbild zeigt d
 |---|---|---|---|
 | Kinderspiel | 2 | 6–8, Heimatwelt 12 | weniger Gegnerschaden (75 %), Schwadrone langsamer und seltener (bis 0.12.0 „Leicht“) |
 | Anfänger | 2 | 6–8, Heimatwelt 12 | wie bis 0.12.0 „Normal“; Fighter-Wellen ohne Nummer (ab 0.14.5) |
-| Normal | 3 | 6–8, Heimatwelt 12 | weniger Kampfinfos (ab 0.14.4, siehe unten), keine Wellenansage, 1 Flak je Feindplanet (ab 0.14.5), Laser-Überlastung (ab 0.14.8, siehe unten) |
+| Normal | 3 | 6–8, Heimatwelt 12 | weniger Kampfinfos (ab 0.14.4, siehe unten), keine Wellenansage, 1 Flak je Feindplanet (ab 0.14.5) |
 | Fortgeschritten | 4 | 15–17, Heimatwelt 20 | Städte weiter über die Oberfläche verteilt: Radius des Einsatzgebiets 45 % größer; weniger Kampfinfos; 1 Flak je Feindplanet |
 | Hart (ab 0.14.0) | 4 | Vorrhal 15–17, Heimatwelt 20; Ixmora 8–10, Heimatwelt 12 | wie Fortgeschritten, Schwadrone in Helion 10 % schneller, in den Feindsystemen deutlich schneller (Vorrhal ×1,5, Ixmora ×1,8), Fighter-Wellen bis 4, 2 Flaks je Feindplanet, Stadtabwehr in Ixmora. Kann Vorrhal keine Schwadrone mehr bauen, greift Ixmora an |
 | Experte (ab 0.14.0) | 4 | wie Hart | wie Hart, Feindsysteme noch schneller (Vorrhal ×1,8, Ixmora ×2,5), Fighter-Wellen bis 5, 3 Flaks je Feindplanet; Ixmora greift schon an, sobald in Helion erstmals 60 s lang höchstens ein Schwadron unterwegs ist |
@@ -95,16 +94,6 @@ Die Stufe wählst du unter **Optionen → Schwierigkeit**. Das Titelbild zeigt d
 - In **allen Stufen** sind bis zu **6 Schwadrone** aus Vorrhal gleichzeitig im Helion-System unterwegs (bis 0.12.0: 4). Dazu kommen auf Hart/Experte die aus Ixmora, ohne Obergrenze (ab 0.14.5).
 - **Wellenansagen** (ab 0.14.5): Auf Kinderspiel wie bisher „WELLE n / m“, auf Anfänger nur „FIGHTER IM ANFLUG“ mit der Anzahl, ab Normal gar keine Ansage mehr (das Warnsignal bleibt). Schalter: `fighter_wave_info`.
 - **Weniger Kampfinfos ab Normal** (ab 0.14.4, also auch Fortgeschritten, Hart und Experte): Im Kampf zeigt das HUD nicht mehr, wie viele Fighter, Zerstörer oder Flaggschiffe die feindliche Einheit hat. Das LAGE-Feld meldet nur „KONTAKT FEIND“, die Banner nennen keine Zahlen. Die Zielmarke und die Randpfeile zeigen keine Zerstörerfarbe mehr, die Farbe sieht man am Schiff selbst. Die Schildkästchen fallen weg, und die Schildblase wird nicht mehr mit jedem Treffer schwächer. Beim Flaggschiff gibt es weder Ladebalken noch „VERWUNDBAR!“ noch die Meldungen „QUADRAT LEUCHTET!“ bzw. „ZU FRÜH!“, nur das Leuchten des Quadrats selbst. Die Stärke eines Schwadrons zeigt weiterhin die **Übersichtskarte**. Schalter: `combat_intel`.
-- **Laser-Überlastung ab Normal** (ab 0.14.8): Dauerfeuer gibt es nur, solange die Energie bei mindestens 70 % liegt. Darunter kostet jeder Laserschuss einen von **8 Balken**, die einzeln nachladen. Wie schnell, hängt von der Energie ab: Je tiefer sie sinkt, desto langsamer. Die langsamste erreichte Stufe bleibt, bis du an einer Station andockst. Schnelltanken am Stern setzt sie nicht zurück. Ist kein Balken mehr da, klickt der Abzug nur. Ionen-Kanone und Bomben sind nicht betroffen. Die Balken zeigt die Laseranzeige im HUD, die Ladezeit je Balken steht auf der Karte unter LASER („DAUERFEUER“ oder z. B. „0,9 s“).
-
-  | Stufe | unter 70 % | unter 60 % | unter 40 % | unter 30 % |
-  |---|---|---|---|---|
-  | Normal | 0,4 s | 0,8 s | 1,0 s | 1,2 s |
-  | Fortgeschritten | 0,5 s | 0,9 s | 1,2 s | 1,5 s |
-  | Hart | 0,7 s | 0,9 s | 1,2 s | 1,5 s |
-  | Experte | 0,9 s | 1,2 s | 1,5 s | 2,0 s |
-
-  Schalter: `laser_overload`, `laser_overload_energy`, `laser_tier_energy`, `laser_bars_max`, `laser_bar_time`.
 - Die Nachschub-Bremse richtet sich nach dem **Anteil** zerstörter Städte auf den äußeren Feindplaneten. Bei 28 äußeren Städten wirkt sie wie bisher (+15 % Abstand je Stadt), bei mehr Städten wirkt jede einzelne entsprechend schwächer, bei weniger stärker.
 - Die Stufe gilt für die ganze Partie und lässt sich nur im Hauptmenü ändern. Im Spiel ist sie in den Optionen gesperrt, denn die Punkte zählen für die Highscore-Liste der Stufe, mit der die Partie begann.
 - Die bisherige Stufe „Schwer“ (130 % Gegnerschaden) entfällt. Wer sie gespeichert hatte, spielt jetzt „Normal“.
@@ -175,7 +164,6 @@ Seit 0.11.0 sitzt du in einem echten 3D-Cockpit. Die Anzeigen leuchten wie bei e
 - **Konsole**:
   - drei Bildschirme: NAV links, in der Mitte der **Planetenscanner** bzw. Andocken/Tanken bzw. Waffenstatus, DATENLINK rechts
   - Warnlampen, z. B. TREFFER, ENERGIE, GESCHOSS, ZIEL, ANDOCKEN, SENSOREN. SENSOREN leuchtet auf Planeten grün (Scanner aktiv). Dauerhaft rot leuchtende BOMBEN, SENSOREN oder DATENLINK melden einen Systemschaden.
-  - Ab Normal zeigt die Waffenskala beim Laser unter 70 % Energie die **8 Laser-Balken** (ab 0.14.8). Der Waffenbildschirm meldet BORDLASER „5 / 8“, und die Lampe LASER wird bernstein, wenn kein Balken mehr da ist.
   - Unten links zeigt die Reihe **LASER · IONEN · BOMBEN** die gewählte Waffe (ab 0.14.6): LASER cyan, IONEN grün (bereit) bzw. bernstein (lädt nach), BOMBEN bernstein. Blinkt BOMBEN rot, sind die Bomben alle.
 - **Bewegung**: Bei Drehungen federt das Cockpit leicht nach, bei Treffern wackelt es und das Licht glimmt rot auf. Die Zielsymbolik bleibt dabei immer deckungsgleich mit der Welt.
 - **Einstellungen**:
@@ -288,7 +276,12 @@ Dort liegen auch `highscores.json` und `settings.cfg`.
 
 Einige Optionen lassen sich auch direkt im Spiel umschalten (Optionen): Sprache (ab 0.14.8: Automatisch, Deutsch, English; „Automatisch“ nimmt Deutsch auf einem deutschen System, sonst Englisch), automatische Waffenwahl, 9/12 Fighter im Orbit, die Regel „Schwadron mit nur einem Zerstörer fliegt im Dritteltempo“ (bis 0.14.4: „bleibt zeitweise stehen“), Scanner-Ausrichtung, Randpfeile, Retro-Filter und die Cockpit-Ansicht. Die Schwierigkeit lässt sich nur im Hauptmenü ändern.
 
-## Änderungen in Version 0.14.8 – Laser-Überlastung, Heimvorteil, englische Fassung
+## Änderungen in Version 0.14.9 – Spielverhalten wie 0.14.7, englische Fassung bleibt
+
+- **Zurück zum Spielverhalten von 0.14.7**: Die Neuerungen von 0.14.8 am Spiel sind wieder entfernt, also die Laser-Überlastung (Dauerfeuer gibt es wieder bei jeder Energie), das Weitertanken und Nachladen bei offener Karte und der Heimvorteil der Schwadrone in Ixmora auf Experte (wieder höchstens 3 gleichzeitig). Spielwerte, Schwierigkeitsstufen, Anzeigen und Testfahrer entsprechen wieder 0.14.7. Die Schalter `laser_overload`, `laser_bar_time` usw. gibt es nicht mehr; eine `balance.cfg` mit diesen Einträgen funktioniert weiter, die Einträge werden ignoriert.
+- **Englische Fassung bleibt**: Optionen → Sprache (Automatisch, Deutsch, English), dazu die Anleitung als README_EN.md. Alles wie in 0.14.8 beschrieben.
+
+## Änderungen in Version 0.14.8 – Laser-Überlastung, Heimvorteil, englische Fassung (Spielteil in 0.14.9 zurückgenommen)
 
 - **Laser-Überlastung ab Normal**: Unter 70 % Energie gibt es kein Dauerfeuer mehr. Jeder Laserschuss kostet einen von 8 Balken, die je nach Energiestufe (unter 70/60/40/30 %) unterschiedlich schnell nachladen, z. B. auf Normal 0,4/0,8/1,0/1,2 s und auf Experte 0,9/1,2/1,5/2,0 s je Balken. Die schlechteste erreichte Stufe bleibt bis zum nächsten Andocken an einer Station, Tanken am Stern setzt sie nicht zurück. Leerer Laser: nur ein Klicken, keine Einblendung. Ionen-Kanone und Bomben bleiben unverändert. Tabelle und Anzeige: siehe Schwierigkeitsstufen.
 - **Nachladen und Tanken laufen bei offener Karte weiter**: Wer angedockt die Karte öffnet, tankt Energie und Bomben weiter, die Laser-Balken laden nach, und die Ionen-Kanone lädt weiter. Bisher stand das alles still, solange die Karte offen war.
@@ -474,6 +467,7 @@ Einige Optionen lassen sich auch direkt im Spiel umschalten (Optionen): Sprache 
 ## Stand / offene Punkte
 
 - **Militär-Rang und Siegbonus** folgen nach deinen Tests. Vorgesehen ist `bonus_victory` in `config.gd`, derzeit 0.
+- **Kontrolle 0.14.9** (Spielverhalten wie 0.14.7, Testfahrer „Mensch“ mit Angriff auf die Feindsysteme, 4 Partien, zwei davon auf Englisch): Alle gewonnen. Normal nach 12 Minuten (8 von 75 Städten verloren), Hart nach 35 Minuten (42 von 72), Experte nach 40 und 38 Minuten (31 von 78 bzw. 47 von 67). Das liegt im Bereich der Messung 0.14.7. Bomben: 99–100 % Treffer. Kein Absturz, keine Skriptfehler. In den englischen Partien blieb kein einziger Text deutsch.
 - **Messung 0.14.8** (Testfahrer „Mensch“ mit Angriff auf die Feindsysteme, wie bei 0.14.7; 7 Partien): Normal gewonnen nach 12 Minuten ohne Stadtverlust, Fortgeschritten nach 23 Minuten (14 von 76 Städten verloren), also wie bisher. Hart gewonnen nach 50 und 47 Minuten, aber mit 71 von 74 bzw. 59 von 76 verlorenen Städten (0.14.7: 31 bzw. 60). Experte zweimal gewonnen nach 52 und 44 Minuten (61 von 74 bzw. 74 von 79 verloren), einmal verloren: Nach 47 Minuten fiel die letzte eigene Stadt, 100 von 123 Feindstädten waren zerbombt. Die Laser-Überlastung trifft vor allem die Angriffe auf Feindplaneten, wo man meist mit weniger als 70 % Energie ankommt. Die erste eigene Stadt fiel nach 6–12 Minuten. Bomben: 98–100 % Treffer. Kein Absturz, keine Skriptfehler. Die verlorene Experte-Partie lief auf Englisch und zeigte keinen einzigen deutsch gebliebenen Text.
 - **Messung 0.14.7** (Hart und Experte, je 2 Partien, Testfahrer ohne Flak-Jagd und ohne Abfangen in den Feindsystemen): Alle gewonnen, Hart nach 46–48 Minuten (31 bzw. 60 Städte verloren), Experte nach 44–45 Minuten (44 bzw. 64 verloren). Die erste eigene Stadt fiel auf Hart nach 12–15, auf Experte nach etwa 10 Minuten. Durch den schnelleren Transit kommen die Schwadrone früher und zahlreicher in Helion an. Bomben: 97–99 % Treffer. Kein Absturz.
 - **Messung 0.14.5** (Testfahrer, der die Flaks stehen lässt, also ungünstigster Fall): Alle Partien gewonnen. Normal nach 11 Minuten ohne Stadtverlust, Fortgeschritten nach 23 Minuten (19 Städte verloren, bisher 46), Hart nach 37–40 Minuten (30–35 verloren, bisher 50), Experte nach 35 und 51 Minuten (30 bzw. 44 verloren, bisher 76). Die erste eigene Stadt fiel frühestens nach 8 Minuten (bisher 5). Bomben: 95–100 % Treffer. Drei von 16 beschleunigten Läufen stürzten am bekannten Engine-Fehler im Audio-Mischthread ab, alle während der Rechner mit weiteren Tests überlastet war. Ohne Nebenlast liefen die Wiederholungen durch.

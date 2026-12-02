@@ -73,9 +73,8 @@ Tips:
 - **Speed**: On Hard and Expert, squadrons fly **10% faster in Helion**. In the enemy systems, on their way to the jump point, they fly much faster than on the levels below (since 0.14.7). On Hard, a normal squadron takes 4–12 minutes in Vorrhal and 3–10 minutes in Ixmora; on Expert, 3–10 and 2.5–7 minutes respectively (`enemy_transit_speed_factor` Hard 1.5 / Expert 1.8, `second_transit_speed_factor` Hard 1.8 / Expert 2.5).
 - **No reception committee.** Defenders, reinforcements, bombs and production work as in Vorrhal. You can also quick refuel at the star Ixmora.
 - **City defense** (since 0.14.7): Every intact city in Ixmora has a defense node, a glowing ball above the city. It fires like a fighter in the enemy system: 1.6 energy per hit, one shot every 3.6–6.5 seconds, 45% hit chance, halved if you dodge. But it fires in every direction as soon as you are closer than **200 m**. If several cities are close together, several of them fire. The defense cannot be destroyed separately; it only falls silent once the city has been bombed (`second_city_defense`, `city_defense_range`).
-- **Limit in Helion**: Since 0.14.5, the limit of **6 squadrons in the Helion system** applies **only to squadrons from Vorrhal**. Squadrons from Ixmora always jump and do not count toward it. There is no upper limit for them; only their production slows them down (at most 3 under way in Ixmora at the same time, 5 on Expert since 0.14.8). The map shows e.g. "4 / 6 +2": 4 from Vorrhal, plus 2 from Ixmora. Squadrons from Ixmora appear in Helion at the bottom right.
+- **Limit in Helion**: Since 0.14.5, the limit of **6 squadrons in the Helion system** applies **only to squadrons from Vorrhal**. Squadrons from Ixmora always jump and do not count toward it. There is no upper limit for them; only their production slows them down (at most 3 under way in Ixmora at the same time). The map shows e.g. "4 / 6 +2": 4 from Vorrhal, plus 2 from Ixmora. Squadrons from Ixmora appear in Helion at the bottom right.
 - **Own ships** (since 0.14.5): Ixmora flies its own models: crescent-shaped fighters, destroyers with a crescent bow and a flagship framed by an upright crescent. Destroyer color (shield strength) and the pink square stay as usual. The Ixmora fighters fire a deeper, bass-heavy laser.
-- **Home advantage on Expert** (since 0.14.8): If you intercept a squadron in Ixmora, its fighters fight like the defenders of an enemy planet: they fire 2.5 times as often, with double shots and 1.6 energy per hit. In addition, up to **5 instead of 3 squadrons** can be under way there at the same time. On Hard and in Vorrhal nothing changes (`second_home_advantage`, `second_system_max_squadrons`).
 - **Q/Tab on the map** cycles through Helion, Vorrhal and Ixmora (view only). You can only jump within your own system.
 - The debriefing shows when Ixmora attacked and how many of its cities were bombed.
 
@@ -87,7 +86,7 @@ You choose the level under **Options → Difficulty**. The title screen shows th
 |---|---|---|---|
 | Child's Play | 2 | 6–8, home world 12 | less enemy damage (75%), squadrons slower and less frequent (up to 0.12.0 "Easy") |
 | Beginner | 2 | 6–8, home world 12 | like "Normal" up to 0.12.0; fighter waves without numbers (since 0.14.5) |
-| Normal | 3 | 6–8, home world 12 | less combat info (since 0.14.4, see below), no wave announcements, 1 flak tower per enemy planet (since 0.14.5), laser overload (since 0.14.8, see below) |
+| Normal | 3 | 6–8, home world 12 | less combat info (since 0.14.4, see below), no wave announcements, 1 flak tower per enemy planet (since 0.14.5) |
 | Advanced | 4 | 15–17, home world 20 | cities spread farther across the surface: radius of the operations area 45% larger; less combat info; 1 flak tower per enemy planet |
 | Hard (since 0.14.0) | 4 | Vorrhal 15–17, home world 20; Ixmora 8–10, home world 12 | like Advanced, squadrons 10% faster in Helion, much faster in the enemy systems (Vorrhal ×1.5, Ixmora ×1.8), fighter waves of up to 4, 2 flak towers per enemy planet, city defense in Ixmora. When Vorrhal can no longer build squadrons, Ixmora attacks |
 | Expert (since 0.14.0) | 4 | like Hard | like Hard, enemy systems even faster (Vorrhal ×1.8, Ixmora ×2.5), fighter waves of up to 5, 3 flak towers per enemy planet; Ixmora already attacks the first time that at most one squadron is under way in Helion for 60 s |
@@ -95,16 +94,6 @@ You choose the level under **Options → Difficulty**. The title screen shows th
 - On **all levels**, up to **6 squadrons** from Vorrhal can be under way in the Helion system at the same time (up to 0.12.0: 4). On Hard/Expert, the ones from Ixmora come on top of that, without an upper limit (since 0.14.5).
 - **Wave announcements** (since 0.14.5): On Child's Play, "WAVE n / m" as before; on Beginner only "FIGHTERS INCOMING" with the number; from Normal upward no announcement at all (the warning signal stays). Switch: `fighter_wave_info`.
 - **Less combat info from Normal upward** (since 0.14.4, so also on Advanced, Hard and Expert): In combat, the HUD no longer shows how many fighters, destroyers or flagships the enemy unit has. The STATUS field only reports "CONTACT ENEMY", and the banners give no numbers. The target marker and the edge arrows no longer show the destroyer color; you see the color on the ship itself. The shield boxes are gone, and the shield bubble no longer gets weaker with each hit. For the flagship, there is no charge bar, no "VULNERABLE!" and no "SQUARE GLOWING!" or "TOO EARLY!" messages, only the glow of the square itself. The **overview map** still shows the strength of a squadron. Switch: `combat_intel`.
-- **Laser overload from Normal upward** (since 0.14.8): Continuous fire only works while your energy is at least 70%. Below that, every laser shot costs one of **8 bars**, which recharge one at a time. How fast depends on your energy: the lower it drops, the slower they recharge. The slowest stage you reach stays until you dock at a station; quick refueling at a star does not reset it. With no bar left, the trigger only clicks. The ion cannon and bombs are not affected. The laser gauge in the HUD shows the bars; the map shows the recharge time per bar under LASER ("CONTINUOUS" or e.g. "0.9 s").
-
-  | Level | below 70% | below 60% | below 40% | below 30% |
-  |---|---|---|---|---|
-  | Normal | 0.4 s | 0.8 s | 1.0 s | 1.2 s |
-  | Advanced | 0.5 s | 0.9 s | 1.2 s | 1.5 s |
-  | Hard | 0.7 s | 0.9 s | 1.2 s | 1.5 s |
-  | Expert | 0.9 s | 1.2 s | 1.5 s | 2.0 s |
-
-  Switches: `laser_overload`, `laser_overload_energy`, `laser_tier_energy`, `laser_bars_max`, `laser_bar_time`.
 - The production brake depends on the **share** of destroyed cities on the outer enemy planets. With 28 outer cities, it works as before (+15% interval per city); with more cities, each single one has a correspondingly weaker effect, with fewer a stronger one.
 - The level applies to the whole game and can only be changed in the main menu. During a game it is locked in the options, because the points count toward the high score list of the level the game started with.
 - The former level "Difficult" (130% enemy damage) has been dropped. If you had it saved, you now play "Normal".
@@ -175,7 +164,6 @@ Since 0.11.0, you sit in a real 3D cockpit. As in a fighter jet, the displays gl
 - **Console**:
   - three screens: NAV on the left, in the middle the **planet scanner** or docking/refueling or weapon status, DATA LINK on the right
   - Warning lamps, e.g. HIT, ENERGY, INCOMING, TARGET, DOCKING, SENSORS. SENSORS lights up green on planets (scanner active). BOMBS, SENSORS or DATA LINK lit permanently in red indicate system damage.
-  - From Normal upward, the weapon gauge shows the **8 laser bars** when your energy is below 70% (since 0.14.8). The weapons screen reports LASER "5 / 8", and the LASER lamp turns amber when no bar is left.
   - At the bottom left, the row **LASER · ION · BOMBS** shows the selected weapon (since 0.14.6): LASER cyan, ION green (ready) or amber (recharging), BOMBS amber. If BOMBS blinks red, you are out of bombs.
 - **Movement**: When you turn, the cockpit springs back slightly; on hits, it shakes and the light glows red. The target symbols always stay aligned with the world.
 - **Settings**:
@@ -288,7 +276,12 @@ At startup, the game writes a template with all values to `balance_template.cfg`
 
 Some options can also be toggled directly in the game (Options): language (since 0.14.8: Automatic, Deutsch, English; "Automatic" picks German on a German system, otherwise English), automatic weapon selection, 9/12 fighters in orbit, the rule "a squadron with only one destroyer flies at one-third speed" (up to 0.14.4: "stops at times"), scanner orientation, edge arrows, retro filter and the cockpit view. The difficulty can only be changed in the main menu.
 
-## Changes in version 0.14.8 – Laser overload, home advantage, English version
+## Changes in version 0.14.9 – Gameplay as in 0.14.7, English version stays
+
+- **Back to the gameplay of 0.14.7**: The gameplay changes of 0.14.8 have been removed again, i.e. the laser overload (continuous fire at any energy level again), refueling and reloading while the map is open, and the home advantage of the squadrons in Ixmora on Expert (again at most 3 at the same time). Game values, difficulty levels, displays and test driver are the same as in 0.14.7. The switches `laser_overload`, `laser_bar_time` etc. no longer exist; a `balance.cfg` containing them still works, those entries are ignored.
+- **The English version stays**: Options → Language (Automatic, Deutsch, English), plus this manual as README_EN.md. Everything as described for 0.14.8.
+
+## Changes in version 0.14.8 – Laser overload, home advantage, English version (gameplay part reverted in 0.14.9)
 
 - **Laser overload from Normal upward**: Below 70% energy there is no more continuous fire. Every laser shot costs one of 8 bars, which recharge at different speeds depending on the energy stage (below 70/60/40/30%), e.g. 0.4/0.8/1.0/1.2 s per bar on Normal and 0.9/1.2/1.5/2.0 s on Expert. The worst stage you reach stays until you next dock at a station; refueling at a star does not reset it. An empty laser only clicks, with no on-screen message. The ion cannon and bombs are unchanged. Table and display: see difficulty levels.
 - **Reloading and refueling continue while the map is open**: If you open the map while docked, energy and bombs keep refilling, the laser bars recharge and the ion cannon keeps charging. Previously all of this stopped while the map was open.
@@ -474,6 +467,7 @@ Some options can also be toggled directly in the game (Options): language (since
 ## Status / open points
 
 - **Military rank and victory bonus** will follow after your tests. `bonus_victory` in `config.gd` is planned for this, currently 0.
+- **Check 0.14.9** (gameplay as in 0.14.7, "human" test driver attacking the enemy systems, 4 games, two of them in English): All won. Normal after 12 minutes (8 of 75 cities lost), Hard after 35 minutes (42 of 72), Expert after 40 and 38 minutes (31 of 78 and 47 of 67). This is in the range of the 0.14.7 measurement. Bombs: 99–100% hits. No crash, no script errors. In the English games not a single text was left in German.
 - **Measurement 0.14.8** ("human" test driver attacking the enemy systems, as in 0.14.7; 7 games): Normal won after 12 minutes without losing a city, Advanced after 23 minutes (14 of 76 cities lost), so the same as before. Hard won after 50 and 47 minutes, but with 71 of 74 and 59 of 76 cities lost (0.14.7: 31 and 60). Expert won twice after 52 and 44 minutes (61 of 74 and 74 of 79 lost) and lost once: after 47 minutes the last own city fell, with 100 of 123 enemy cities bombed. The laser overload mainly affects attacks on enemy planets, where you usually arrive with less than 70% energy. The first own city fell after 6–12 minutes. Bombs: 98–100% hits. No crash, no script errors. The lost Expert game ran in English and showed not a single text left in German.
 - **Measurement 0.14.7** (Hard and Expert, 2 games each, test driver without hunting flak towers and without intercepting in the enemy systems): All won, Hard after 46–48 minutes (31 and 60 cities lost), Expert after 44–45 minutes (44 and 64 lost). The first own city fell after 12–15 minutes on Hard and after about 10 minutes on Expert. Because of the faster transit, the squadrons arrive in Helion earlier and in greater numbers. Bombs: 97–99% hits. No crash.
 - **Measurement 0.14.5** (test driver that leaves the flak towers standing, i.e. the worst case): All games won. Normal after 11 minutes without losing a city, Advanced after 23 minutes (19 cities lost, previously 46), Hard after 37–40 minutes (30–35 lost, previously 50), Expert after 35 and 51 minutes (30 and 44 lost, previously 76). The first own city fell after 8 minutes at the earliest (previously 5). Bombs: 95–100% hits. Three of 16 accelerated runs crashed due to the known engine bug in the audio mixing thread, all while the machine was overloaded with other tests. Without the extra load, the repeat runs went through.

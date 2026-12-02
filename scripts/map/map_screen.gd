@@ -838,16 +838,13 @@ func _draw_top(vp: Vector2) -> void:
 		var rate := GameState.enemy_production_rate(view_system)
 		stats.append(["FEINDSTÄDTE", "%d / %d" % [GameState.enemy_cities_alive(view_system), GameState.enemy_cities_total(view_system)]])
 		stats.append(["PRODUKTION", "%d %%" % int(round(rate * 100.0)) if rate > 0.0 else "GESTOPPT"])
-		stats.append(["UNTERWEGS", "%d / %d" % [_view_squadrons().size(), GameState.system_max_squadrons(view_system)]])
+		stats.append(["UNTERWEGS", "%d / %d" % [_view_squadrons().size(), Config.enemy_system_max_squadrons]])
 	else:
 		stats.append(["STUFE", str(GameState.level + 1)])
 		stats.append(["STÄDTE", "%d / %d" % [GameState.total_alive_cities(), GameState.total_cities()]])
 		stats.append(["SCHWADRONE", _squadron_count_text()])
 	if Config.enemy_system_enabled:
 		stats.append(["BOMBEN", "%d / %d" % [GameState.bombs, Config.bombs_max]])
-	if Config.laser_overload:
-		# [Vorgabe 0.14.8] Laser-Überlastung: Dauerfeuer oder Sekunden je Balken (bis zum Andocken)
-		stats.append(["LASER", "DAUERFEUER" if GameState.laser_tier == 0 else I18n.dec(GameState.laser_bar_interval()) + " s"])
 	var sx := x + 300.0
 	var step := minf(175.0, (vp.x - sx - 20.0) / maxf(stats.size(), 1))
 	for s in stats:
