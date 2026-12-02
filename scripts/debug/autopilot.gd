@@ -115,6 +115,7 @@ var _h_flag_roll := true
 var _h_evade_t := 0.0
 var _h_evade_dir := Vector2.ZERO
 var _h_shot_plan := {}            ## Geschoss-ID → Reaktionszeit vor Einschlag (s), -1 = nicht ausweichen
+var _shop_trips := 0   ## [0.15.0] Fahrten zum Shop
 var _h_stat := {"ion_n": 0, "ion_err": 0.0, "laser_n": 0, "laser_err": 0.0, "max_cmd": 0.0, "flag_shots": 0}  ## Plausibilitätswerte
 var _h_near := 75.0               ## Planet: unter diesem Abstand zurücksetzen (je Ziel gewürfelt)
 var _h_far := 160.0               ## Planet: über diesem Abstand vorwärts fliegen
@@ -175,6 +176,15 @@ func _process(delta: float) -> void:
 		return
 	if m.state == Main.State.GAME_OVER:
 		return
+	if m.is_shop_open():
+		_release_steer()
+		_release()
+		_decide_t += delta
+		if _decide_t > 0.6:
+			_decide_t = 0.0
+			_shop_buy_all()
+			m.open_map()   # Abflug (schließt den Shop)
+		return
 	if m.is_map_open():
 		_release_steer()
 		_decide_t += delta
@@ -200,6 +210,52 @@ func _process(delta: float) -> void:
 		_fly_human(sc, delta)
 	else:
 		_fly(sc, delta)
+
+
+## [0.15.0] Einkaufsliste des Testfahrers (Reihenfolge eines vernünftigen Spielers): erst Bomben für den nächsten
+## Angriff (die zerbombten Städte bringen die meisten Credits), dann der schnellere Laser, Motor und Laderaum, zuletzt
+## der Energie-Reload; übrige Credits in Bomben.
+const SHOP_ORDER := ["bombs_need", "laser1", "laser2", "motor1", "cargo1", "motor2", "cargo2", "reload", "bombs_fill"]
+
+
+## Lohnt eine Fahrt zum Shop? (bezahlbares Upgrade oder fehlende Bomben, von denen mindestens 3 bezahlbar sind)
+func _shop_wanted(bomb_need: int) -> bool:
+	if not Config.shop_enabled:
+		return false
+	var cr := GameState.credits()
+	if GameState.bombs < bomb_need and raid and cr >= Config.shop_bomb_price * mini(3, bomb_need - GameState.bombs):
+		return true
+	for id in SHOP_ORDER:
+		if String(id).begins_with("bombs"):
+			continue
+		var st := GameState.shop_state(id)
+		if st == "buy":
+			return true
+		if st != "owned":
+			return false   # nächstes Ziel der Liste noch zu teuer: sparen (nicht mit dem Folgenden ersetzen)
+	return false
+
+
+## Im Shop: der Liste nach kaufen, solange es reicht.
+func _shop_buy_all() -> void:
+	var need := mini(8, GameState.bombs_capacity())
+	var bought := []
+	for id in SHOP_ORDER:
+		match String(id):
+			"bombs_need":
+				while GameState.bombs < need and GameState.shop_buy("bomb"):
+					pass
+			"bombs_fill":
+				if GameState.shop_buy("bombs_fill"):
+					bought.append("bombs_fill")
+			_:
+				var st := GameState.shop_state(id)
+				if st == "buy":
+					GameState.shop_buy(id)
+					bought.append(id)
+				elif st != "owned":
+					break   # sparen auf das nächste Upgrade der Liste
+	print("[%s] SHOP_BUY %s credits_left=%d bombs=%d/%d laser=%.2f" % [GameState.format_time(GameState.sim_time), ",".join(bought), GameState.credits(), GameState.bombs, GameState.bombs_capacity(), GameState.laser_interval()])
 
 
 func _release() -> void:
@@ -234,7 +290,8 @@ func _no_target(sc: CombatBase, delta: float) -> void:
 	_decide_t += delta
 	if _decide_t > 3.0:
 		_decide_t = 0.0
-		if sc is SpaceCombat and (sc as SpaceCombat).is_docking() and (GameState.energy < Config.energy_max - 0.5 or (Config.enemy_system_enabled and GameState.bombs < Config.bombs_max)):
+		var at_shop := sc is SpaceCombat and (sc as SpaceCombat).station != null and (sc as SpaceCombat).station.shop
+		if sc is SpaceCombat and (sc as SpaceCombat).is_docking() and not at_shop and (GameState.energy < Config.energy_max - 0.5 or (GameState.station_refills_bombs() and GameState.bombs < GameState.bombs_capacity())):
 			return
 		if Main.instance.can_open_map():
 			Main.instance.open_map()
@@ -631,7 +688,22 @@ func _choose_jump() -> void:
 	if raid_safe and _home_threat_eta() <= safe_eta and not impatient:
 		threat = true   # Verteidigung zuerst: erst die anfliegenden Schwadrone
 	var rsys := _raid_system()
-	if raid and not threat and energy >= raid_energy and GameState.bombs >= mini(8, Config.bombs_max) and Config.enemy_system_enabled \
+	var bomb_need := mini(8, GameState.bombs_capacity())
+	# [0.15.0] Shop: einkaufen, wenn ein Upgrade bezahlbar ist oder Bomben für den nächsten Angriff fehlen
+	var shop := GameState.shop_station()
+	if shop and not threat and energy >= 25.0 and shop.attacker == -1 and not shop.destroyed and _shop_wanted(bomb_need):
+		if GameState.is_player_at_station(shop.id):
+			Main.instance.close_map()
+			return
+		_shop_trips += 1
+		print("[%s] SHOP_TRIP credits=%d bombs=%d upgrades=%s energy=%.1f" % [GameState.format_time(GameState.sim_time), GameState.credits(), GameState.bombs, str(GameState.upgrades), energy])
+		_do_jump(GameState.Loc.STATION, shop.id, null)
+		return
+	# mit Shop: reicht das Geld nicht für mehr Bomben, genügen für den Angriff schon 3
+	var raid_bombs := bomb_need
+	if Config.shop_enabled and GameState.credits() < Config.shop_bomb_price:
+		raid_bombs = mini(bomb_need, 3)
+	if raid and not threat and energy >= raid_energy and GameState.bombs >= raid_bombs and Config.enemy_system_enabled \
 			and GameState.damage != "bombs" and rsys > 0:
 		_raids += 1
 		_patient = impatient and _home_threat_eta() <= safe_eta
@@ -645,23 +717,23 @@ func _choose_jump() -> void:
 		if not st0.destroyed:
 			any_station = true
 	# Bomben gibt es nur an Stationen: ohne Station kein Nachladen (sonst nie wieder zum Stern)
-	var rearm := any_station and raid and not threat and GameState.bombs < mini(8, Config.bombs_max) and Config.enemy_system_enabled
+	var rearm := any_station and raid and not threat and GameState.bombs < bomb_need and GameState.station_refills_bombs()
 	# Systemschaden [0.12.0]: klemmender Bombenschacht vor dem nächsten Angriff, gestörte Sicht (Mensch) sofort reparieren
 	var dmg := GameState.damage
 	var repair_now := any_station and not threat and ((dmg == "bombs" and raid) or (dmg == "screen" and human))
-	var raid_possible := any_station or GameState.bombs >= mini(8, Config.bombs_max)
+	var raid_possible := (any_station and GameState.station_refills_bombs()) or GameState.bombs >= bomb_need
 	if energy < 45.0 or rearm or repair_now or (raid and raid_possible and not threat and energy < raid_energy):
 		var best: StationData = null
 		for s in GameState.stations:
-			if s.destroyed or (energy < 30.0 and s.attacker != -1):
-				continue   # mit wenig Energie nicht mitten in einen Stationskampf springen
+			if s.destroyed or s.shop or (energy < 30.0 and s.attacker != -1):
+				continue   # mit wenig Energie nicht mitten in einen Stationskampf springen; Shop: kein Tanken
 			if best == null or s.map_pos().distance_to(me) < best.map_pos().distance_to(me):
 				best = s
 		if best == null and not Config.star_refuel_enabled:
 			# [0.14.2] alle Stationen angegriffen oder besetzt und kein Sterntanken: die nächste befreien
 			# (sonst pendelt der Testfahrer zwischen Flucht und gelandetem Schwadron)
 			for s in GameState.stations:
-				if not s.destroyed and (best == null or s.map_pos().distance_to(me) < best.map_pos().distance_to(me)):
+				if not s.destroyed and not s.shop and (best == null or s.map_pos().distance_to(me) < best.map_pos().distance_to(me)):
 					best = s
 		# nur Energie nötig und der Stern liegt nicht weiter weg: dort schnell tanken (ohne Reparatur und Bomben)
 		if not rearm and not repair_now and Config.star_refuel_enabled and GameState.player_loc != GameState.Loc.STAR \
@@ -1356,6 +1428,15 @@ func _print_summary() -> void:
 				1 if GameState.second_active else 0, int(GameState.second_awake_time), GameState.second_reason if GameState.second_reason != "" else "-",
 				GameState.enemy_cities_total(2) - GameState.enemy_cities_alive(2), GameState.enemy_cities_total(2),
 				GameState.enemy_production_rate(2), GameState.enemy2_squadrons.size()])
+	if Config.shop_enabled:
+		# [0.15.0] Shop: Credits, Upgrades (mit Kaufzeit in Strategiezeit), gekaufte Bomben, Fahrten
+		var ut: Dictionary = GameState.stats.get("upgrade_times", {})
+		var parts := []
+		for k in ut.keys():
+			parts.append("%s@%s" % [k, GameState.format_time(float(ut[k]))])
+		print("SHOP_SUMMARY credits_earned=%d spent=%d left=%d bombs_bought=%d shop_trips=%d upgrades=%s" % [
+			GameState.credits_earned(), GameState.credits_spent, GameState.credits(), int(GameState.stats.get("bombs_bought", 0)),
+			_shop_trips, ",".join(parts) if not parts.is_empty() else "-"])
 	if human:
 		print("HUMAN_STATS ion_shots=%d ion_true_err_avg=%.2f laser_frames=%d laser_true_err_avg=%.2f max_track_cmd=%.2f flagship_shots=%d" % [
 			_h_stat.ion_n, _h_stat.ion_err / maxf(_h_stat.ion_n, 1.0), _h_stat.laser_n, _h_stat.laser_err / maxf(_h_stat.laser_n, 1.0),

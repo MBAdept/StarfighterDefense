@@ -183,6 +183,13 @@ func _build_evaluation() -> Control:
 		["Sternbesuche · Systemschäden (repariert)", "%d · %d (%d)" % [st.get("star_visits", 0), st.get("damages", 0), st.get("repairs", 0)]],
 		["Erreichte Stufe · Schwierigkeit", "%d · %s" % [GameState.level + 1, GameState.difficulty_name]],
 	]
+	if Config.shop_enabled:
+		# [0.15.0] Shop: verdiente/ausgegebene Credits und gekaufte Upgrades
+		extras.append(["Credits (verdient · ausgegeben)", "%s · %s" % [I18n.num(GameState.credits_earned()), I18n.num(GameState.credits_spent)]])
+		var n_up := 0
+		for k in GameState.upgrades:
+			n_up += int(GameState.upgrades[k])
+		extras.append(["Upgrades · gekaufte Bomben", "%d / 7 · %d" % [n_up, int(st.get("bombs_bought", 0))]])
 	if not GameState.enemy2_planets.is_empty():
 		# [0.14.0] Hart/Experte: wann das zweite Feindsystem angriff und wie viel davon zerbombt ist
 		var s2 := "griff nicht an"

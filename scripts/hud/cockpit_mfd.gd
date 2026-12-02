@@ -239,6 +239,8 @@ func _draw_dock() -> void:
 			title = "TANKEN"
 		SpaceCombat.Phase.DOCKED:
 			title = "ABFLUGBEREIT"
+	if sc.station and sc.station.shop and sc.phase == SpaceCombat.Phase.DOCKED:
+		title = "SHOP · FEUER"   # [0.15.0] Shop-Station: kein Tanken
 	_txt(Vector2(12, 22), "STATION", _f_mono, 15, INK)
 	_txt(Vector2(12, 56), title, _f_disp, _fit(title, _f_disp, 24, size.x - 24.0), UITheme.CYAN)
 	_txt(Vector2(12, 92), "ENERGIE", _f_mono, 16, DIM)
@@ -252,8 +254,8 @@ func _draw_dock() -> void:
 	if Config.enemy_system_enabled:
 		# [Vorgabe] Bomben werden nur an eigenen Stationen aufgefüllt
 		_txt(Vector2(12, 206), "BOMBEN", _f_mono, 16, Color(UITheme.AMBER, 0.85))
-		_txt(Vector2(0, 206), "%d / %d" % [GameState.bombs, Config.bombs_max], _f_mono, 22, UITheme.AMBER, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 14.0)
-		var bn := maxi(Config.bombs_max, 1)
+		_txt(Vector2(0, 206), "%d / %d" % [GameState.bombs, GameState.bombs_capacity()], _f_mono, 22, UITheme.AMBER, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 14.0)
+		var bn := maxi(GameState.bombs_capacity(), 1)
 		var bpw := (size.x - 24.0) / bn
 		for i in bn:
 			var r := Rect2(Vector2(x0 + i * bpw, 216), Vector2(bpw - 4.0, 18))
@@ -310,7 +312,7 @@ func _draw_weapons() -> void:
 	var rows := [["BORDLASER", "BEREIT", UITheme.CYAN, laser],
 		["IONEN-KANONE", "BEREIT" if ch >= 1.0 else "LÄDT %.1f s" % ((1.0 - ch) * Config.ion_cooldown), ion_col, combat.weapon == CombatBase.Weapon.ION]]
 	if Config.enemy_system_enabled:
-		rows.append(["BOMBEN", "%d / %d" % [GameState.bombs, Config.bombs_max], UITheme.AMBER, false])
+		rows.append(["BOMBEN", "%d / %d" % [GameState.bombs, GameState.bombs_capacity()], UITheme.AMBER, false])
 	for r in rows:
 		if r[3]:
 			draw_rect(Rect2(Vector2(8, y - 17), Vector2(size.x - 16, 23)), Color(INK, 0.12))

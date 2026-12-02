@@ -191,7 +191,7 @@ func _lage_lines() -> Array:
 		if not ep.planet.flak_pos.is_empty():   # [0.14.5]
 			var fa := ep.planet.alive_flaks()
 			lines.append(["FLAK", "%d / %d" % [fa, ep.planet.flak_pos.size()], FLAK_COLOR if fa > 0 else UITheme.GREEN])
-		lines.append(["BOMBEN", "%d / %d" % [GameState.bombs, Config.bombs_max], UITheme.AMBER if GameState.bombs > 0 else UITheme.RED])
+		lines.append(["BOMBEN", "%d / %d" % [GameState.bombs, GameState.bombs_capacity()], UITheme.AMBER if GameState.bombs > 0 else UITheme.RED])
 	elif combat is PlanetCombat:
 		var pc: PlanetCombat = combat
 		lines.append(["STÄDTE", "%d / %d" % [pc.planet.alive_cities(), pc.planet.cities.size()], UITheme.CYAN])
@@ -222,7 +222,7 @@ func _lage_lines_reduced(flagship_present: bool) -> Array:
 		if not ep.planet.flak_pos.is_empty():   # [0.14.5] ab Normal ohne Anzahl
 			var fl_on := ep.planet.alive_flaks() > 0
 			lines.append(["FLAK", "AKTIV" if fl_on else "AUS", FLAK_COLOR if fl_on else UITheme.GREEN])
-		lines.append(["BOMBEN", "%d / %d" % [GameState.bombs, Config.bombs_max], UITheme.AMBER if GameState.bombs > 0 else UITheme.RED])
+		lines.append(["BOMBEN", "%d / %d" % [GameState.bombs, GameState.bombs_capacity()], UITheme.AMBER if GameState.bombs > 0 else UITheme.RED])
 		return lines
 	elif combat is PlanetCombat:
 		var pc: PlanetCombat = combat

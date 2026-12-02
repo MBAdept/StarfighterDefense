@@ -56,26 +56,29 @@ const DIFFICULTY_LEVELS := [
 		"values": {"difficulty_scale": 1.0, "initial_squadrons": 2, "enemy_city_count_min": 6, "enemy_city_count_max": 8,
 			"enemy_home_city_count": 12, "enemy_planet_area_factor": 1.0, "fighter_wave_info": 1}},
 	{"key": "normal", "name": "Normal",
-		"desc": "Wie Anfänger, aber 3 Schwadrone zu Beginn und 1 Flak je Feindplanet – die Stärke des Gegners steht nur noch auf der Karte, nicht im Kampf",
+		"desc": "Wie Anfänger, aber 3 Schwadrone zu Beginn, 1 Flak je Feindplanet und Shop (Upgrades und Bomben gegen Credits) – ist Vorrhal zerstört, greift ein kleineres zweites Feindsystem an; Stärke des Gegners nur auf der Karte",
 		"values": {"difficulty_scale": 1.0, "initial_squadrons": 3, "enemy_city_count_min": 6, "enemy_city_count_max": 8,
-			"enemy_home_city_count": 12, "enemy_planet_area_factor": 1.0, "combat_intel": false, "fighter_wave_info": 0, "flak_count": 1}},
+			"enemy_home_city_count": 12, "enemy_planet_area_factor": 1.0, "combat_intel": false, "fighter_wave_info": 0, "flak_count": 1,
+			"shop_enabled": true, "second_system_mode": 3, "second_city_count_min": 6, "second_city_count_max": 8,
+			"second_city_defense": false, "second_transit_speed_factor": 1.0}},
 	{"key": "fortgeschritten", "name": "Fortgeschritten",
-		"desc": "4 Schwadrone zu Beginn, 15–17 Städte je Feindplanet (Heimatwelt 20), weiter verteilt, 1 Flak je Feindplanet – Stärke des Gegners nur auf der Karte",
+		"desc": "4 Schwadrone zu Beginn, 15–17 Städte je Feindplanet (Heimatwelt 20), weiter verteilt, 1 Flak je Feindplanet, Shop – Stärke des Gegners nur auf der Karte",
 		"values": {"difficulty_scale": 1.0, "initial_squadrons": 4, "enemy_city_count_min": 15, "enemy_city_count_max": 17,
 			"enemy_home_city_count": 20, "enemy_planet_area_factor": 1.45, "combat_intel": false, "fighter_wave_info": 0,
-			"flak_count": 1}},
+			"flak_count": 1, "shop_enabled": true}},
 	{"key": "hart", "name": "Hart",
 		"desc": "Wie Fortgeschritten, Schwadrone in Helion 10 % schneller, Fighter-Wellen bis 4, 2 Flaks je Feindplanet – kann Vorrhal keine Schwadrone mehr bauen, greift ein zweites Feindsystem an",
 		"values": {"difficulty_scale": 1.0, "initial_squadrons": 4, "enemy_city_count_min": 15, "enemy_city_count_max": 17,
 			"enemy_home_city_count": 20, "enemy_planet_area_factor": 1.45, "squadron_speed_factor": 1.1, "second_system_mode": 1,
 			"combat_intel": false, "fighter_wave_info": 0, "fighters_per_wave": 4, "enemy_reinforce_max": 4, "flak_count": 2,
-			"enemy_transit_speed_factor": 1.5, "second_transit_speed_factor": 1.8}},
+			"enemy_transit_speed_factor": 1.5, "second_transit_speed_factor": 1.8, "shop_enabled": true}},
 	{"key": "experte", "name": "Experte",
-		"desc": "Wie Hart, aber Fighter-Wellen bis 5 und 3 Flaks je Feindplanet – das zweite Feindsystem greift schon an, sobald in Helion erstmals {empty_time} s lang {empty_max} unterwegs ist",
+		"desc": "Wie Hart, aber Fighter-Wellen bis 5 und 3 Flaks je Feindplanet, beim Einkaufen läuft die Zeit weiter – das zweite Feindsystem greift schon an, sobald in Helion erstmals {empty_time} s lang {empty_max} unterwegs ist",
 		"values": {"difficulty_scale": 1.0, "initial_squadrons": 4, "enemy_city_count_min": 15, "enemy_city_count_max": 17,
 			"enemy_home_city_count": 20, "enemy_planet_area_factor": 1.45, "squadron_speed_factor": 1.1, "second_system_mode": 2,
 			"combat_intel": false, "fighter_wave_info": 0, "fighters_per_wave": 5, "enemy_reinforce_max": 5, "flak_count": 3,
-			"enemy_transit_speed_factor": 1.8, "second_transit_speed_factor": 2.5}},
+			"enemy_transit_speed_factor": 1.8, "second_transit_speed_factor": 2.5, "shop_enabled": true,
+			"shop_pauses_time": false}},
 ]
 
 # ---------------------------------------------------------------------------------------------
@@ -428,7 +431,8 @@ var bonus_victory := 0                  ## [später] Siegbonus/Militär-Rang –
 var second_system_mode := 0             ## [Vorgabe] von der Stufe gesetzt: 0 = kein zweites Feindsystem; 1 = es greift an, sobald Vorrhal
 										## keine Schwadrone mehr bauen kann (Hart); 2 = zusätzlich, sobald in Helion erstmals
 										## second_system_empty_time Sekunden lang höchstens second_system_empty_max feindliche Schwadrone
-										## sind (Experte; was zuerst eintritt)
+										## sind (Experte; was zuerst eintritt); [Vorgabe 0.15.0] 3 = erst, wenn Vorrhal vollständig
+										## zerstört ist (Normal; abgeschwächt: 6–8 Städte, ohne Stadtabwehr, normales Tempo)
 var second_system_empty_time := 60.0    ## [Vorgabe] Experte: so lange (s, Strategiezeit, am Stück) …
 var second_system_empty_max := 1        ## [Vorgabe 0.14.1] … höchstens so viele feindliche Schwadrone in Helion (0.14.0: keins –
 										## griff in den Messungen nie; mit 30 s und höchstens einem griff er einmal schon nach 6 min)
@@ -447,6 +451,28 @@ var squadron_speed_factor := 1.0        ## [Vorgabe 0.14.1] Tempo der Schwadrone
 #  Bomben  (nur auf Feindplaneten; Waffenwechsel Bordlaser ↔ Bomben manuell mit Q/Tab/X)
 # ---------------------------------------------------------------------------------------------
 var bombs_max := 10                     ## [FREI, Vorgabe] 10 Bomben – so lässt sich kein System „in einem Zug durchbomben“; Auffüllen nur beim Andocken an eigenen Stationen
+# ---------------------------------------------------------------------------------------------
+#  [Vorgabe 0.15.0] Shop (ab Normal): Credits = 10 % der Punkte (die Punkte bleiben). Eingekauft wird an einer dritten
+#  Station in Helion (nur Einkaufen: kein Tanken, keine Reparatur; besetzbar wie die anderen). Bomben gibt es dann nur
+#  noch dort gegen Credits (Start ohne Bomben, kein Auffüllen an den Stationen). Upgrades gelten für die laufende
+#  Partie; eine höhere Stufe setzt die niedrigere voraus. Kinderspiel/Anfänger: kein Shop, alles wie bisher.
+# ---------------------------------------------------------------------------------------------
+var shop_enabled := false               ## [Vorgabe 0.15.0] von der Stufe gesetzt (Normal bis Experte)
+var shop_credits_per_point := 0.1       ## [Vorgabe 0.15.0] 1000 Punkte = 100 Credits
+var shop_laser_intervals := [0.35, 0.22, 0.13]   ## [Vorgabe 0.15.0] Schussfolge Bordlaser: Start, nach Upgrade 1, nach Upgrade 2 (s)
+var shop_laser_prices := [1000, 2500]   ## [Vorgabe 0.15.0] Credits für Laser-Upgrade 1 und 2
+var shop_motor_factors := [1.0, 0.75, 0.6]   ## [Vorgabe 0.15.0] Energie je Sprung × Faktor: ohne, Motor-Effizienz 1 (−25 %), 2 (−40 %)
+var shop_motor_prices := [2000, 4000]   ## [Vorgabe 0.15.0]
+var shop_cargo_extra := [0, 2, 5]       ## [Vorgabe 0.15.0] zusätzliche Bombenplätze: ohne, Laderaum 1 (+2), Laderaum 2 (+3 weitere)
+var shop_cargo_prices := [5000, 10000]  ## [Vorgabe 0.15.0]
+var shop_reload_price := 30000          ## [Vorgabe 0.15.0] Energie-Reload …
+var shop_reload_interval := 10.0        ## [Vorgabe 0.15.0] … lädt alle 10 s (Strategiezeit) …
+var shop_reload_amount := 1.0           ## [Vorgabe 0.15.0] … 1 % Energie nach
+var shop_bomb_price := 100              ## [Vorgabe 0.15.0] Credits je Bombe
+var shop_start_bombs := 0               ## [Vorgabe 0.15.0] Bomben zu Beginn (mit Shop)
+var shop_pauses_time := true            ## [Vorgabe 0.15.0] Strategiezeit steht beim Einkaufen still (Experte: false, sie läuft weiter)
+var shop_station_radius := 375.0        ## [FREI] Bahn der Shop-Station auf der Karte
+
 var bomb_cooldown := 0.9                ## [FREI] Mindestabstand zweier Abwürfe (s)
 var bomb_gravity := 22.0                ## [FREI] Fallbeschleunigung (m/s², arcadehaft)
 var bomb_drop_speed := 4.0              ## [FREI] Anfangsgeschwindigkeit nach unten (m/s)

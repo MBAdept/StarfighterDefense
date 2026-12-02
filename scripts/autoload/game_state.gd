@@ -82,6 +82,16 @@ const STATION_DEFS := [
 	{"name": "Station Alpha", "radius": 164.0},
 	{"name": "Station Beta", "radius": 322.0},
 ]
+const SHOP_STATION_NAME := "Station Gamma"   ## [Vorgabe 0.15.0] dritte Station: nur Einkaufen (ab Normal)
+## [Vorgabe 0.15.0] Shop-Angebot in Anzeigereihenfolge (3 × 3): Linie, Stufe (0 = Verbrauchsgut).
+const SHOP_ITEMS := [
+	{"id": "laser1", "line": "laser", "tier": 1}, {"id": "laser2", "line": "laser", "tier": 2},
+	{"id": "reload", "line": "reload", "tier": 1},
+	{"id": "motor1", "line": "motor", "tier": 1}, {"id": "motor2", "line": "motor", "tier": 2},
+	{"id": "bomb", "line": "bomb", "tier": 0},
+	{"id": "cargo1", "line": "cargo", "tier": 1}, {"id": "cargo2", "line": "cargo", "tier": 2},
+	{"id": "bombs_fill", "line": "bomb", "tier": 0},
+]
 const CITY_NAMES := ["Nordhafen", "Sonnwacht", "Eisentor", "Lichtau", "Kuppelstadt", "Westring",
 	"Silberbucht", "Hochfeld", "Morgenrot", "Sternfall", "Grünhain", "Felsgrund", "Neumark",
 	"Ostwall", "Lumen", "Taltreu", "Wolkenheim", "Ankerplatz"]
@@ -118,6 +128,11 @@ var second_banner_pending := "" ## Banner zum Angriff, nachzuholen (Karte offen 
 var _station_rebuild_t := -1.0  ## [0.14.1] Strategiezeit bis zum Wiederaufbau einer Station (alle zerstört); < 0 = keiner
 var player_system := 0          ## 0 = Helion-System, 1 = Feindsystem Vorrhal, 2 = zweites Feindsystem
 var bombs := 15
+## [Vorgabe 0.15.0] Shop: gekaufte Stufen je Linie (laser/motor/cargo/reload), ausgegebene Credits, Energie-Reload-Takt
+var upgrades := {"laser": 0, "motor": 0, "cargo": 0, "reload": 0}
+var credits_spent := 0
+var shop_open := false          ## Shop-Fenster offen (Normal–Hart: Strategiezeit steht still)
+var _reload_t := 0.0
 var reception_active := false   ## Empfangskomitee am Ankunftspunkt noch nicht abgewehrt
 var reception_left := 0         ## [Vorgabe] Fighter des (einzigen) Empfangskomitees, die noch leben (Config.reception_once)
 var production_progress := 0.0  ## 0..1 bis zum nächsten Schwadron-Start im Feindsystem
@@ -182,7 +197,11 @@ func new_game() -> void:
 	second_banner_pending = ""
 	_station_rebuild_t = -1.0
 	player_system = 0
-	bombs = Config.bombs_max
+	upgrades = {"laser": 0, "motor": 0, "cargo": 0, "reload": 0}
+	credits_spent = 0
+	shop_open = false
+	_reload_t = 0.0
+	bombs = Config.shop_start_bombs if Config.shop_enabled else Config.bombs_max
 	reception_active = false
 	reception_left = Config.reception_fighter_count
 	production_progress = 0.0
@@ -204,7 +223,7 @@ func new_game() -> void:
 		"enemy_cities": 0, "bombs_dropped": 0, "bombs_hit": 0, "enemy_jumps": 0, "receptions": 0,
 		"enemy_squadrons_intercepted": 0, "star_visits": 0, "star_energy": 0.0,
 		"damages": 0, "repairs": 0, "damage_kinds": {}, "enemy2_cities": 0, "stations_occupied": 0,
-		"flaks": 0, "points": {"fighters": 0, "destroyers": 0, "flagships": 0, "enemy_cities": 0, "flaks": 0, "bonus": 0}}
+		"flaks": 0, "bombs_bought": 0, "shop_visits": 0, "upgrade_times": {}, "points": {"fighters": 0, "destroyers": 0, "flagships": 0, "enemy_cities": 0, "flaks": 0, "bonus": 0}}
 	_create_planets()
 	_create_stations()
 	_create_enemy_planets()
@@ -383,6 +402,16 @@ func _create_stations() -> void:
 		s.angle = rng.randf() * TAU
 		s.angular_speed = TAU / lerpf(Config.orbit_period_inner, Config.orbit_period_outer, 0.5) * (1.0 if i % 2 == 0 else -0.8)
 		stations.append(s)
+	if Config.shop_enabled:
+		# [Vorgabe 0.15.0] dritte Station: Shop (nur Einkaufen), besetzbar wie die anderen
+		var g := StationData.new()
+		g.id = stations.size()
+		g.name = SHOP_STATION_NAME
+		g.shop = true
+		g.orbit_radius = Config.shop_station_radius
+		g.angle = rng.randf() * TAU
+		g.angular_speed = TAU / lerpf(Config.orbit_period_inner, Config.orbit_period_outer, 0.7)
+		stations.append(g)
 
 
 ## Nach dem Orbit-Kampf: Strategie-Simulation starten.  [ORIGINAL] erst danach ist die Karte offen
@@ -409,8 +438,11 @@ func _process(delta: float) -> void:
 		play_time += delta
 	if not running or game_over:
 		return
+	if shop_open and Config.shop_pauses_time:
+		return   # [Vorgabe 0.15.0] Normal–Hart: beim Einkaufen steht die Strategiezeit still (Experte: läuft weiter)
 	var dt := delta * time_scale
 	sim_time += dt
+	_update_reload(dt)
 	var new_level := mini(int(sim_time / Config.difficulty_level_time), Config.difficulty_max_level)
 	if new_level > level:
 		level = new_level
@@ -663,6 +695,11 @@ func _from_text(sys: int) -> String:
 func _update_second_system(dt: float) -> void:
 	if second_active or enemy2_planets.is_empty() or not running or game_over:
 		return
+	if Config.second_system_mode == 3:
+		# [Vorgabe 0.15.0] Normal: erst, wenn Vorrhal vollständig zerstört ist (auch die Heimatwelt)
+		if enemy_cities_alive(1) <= 0:
+			_awaken_second("vorrhal")
+		return
 	if not enemy_production_active(1):
 		_awaken_second("production")
 		return
@@ -700,7 +737,7 @@ func debug_awaken_second() -> void:
 
 ## Sekunden mit (fast) freiem Helion (Experte-Auslöser), für die Anzeige; -1 = kein solcher Auslöser.
 func helion_empty_time() -> float:
-	if second_active or enemy2_planets.is_empty() or Config.second_system_mode < 2:
+	if second_active or enemy2_planets.is_empty() or Config.second_system_mode != 2:
 		return -1.0
 	return _helion_empty_t
 
@@ -1521,7 +1558,7 @@ func use_bomb() -> bool:
 
 ## Bomben auffüllen (nur beim Andocken an eigenen Stationen).
 func refill_bomb() -> bool:
-	if bombs >= Config.bombs_max:
+	if bombs >= bombs_capacity():
 		return false
 	bombs += 1
 	bombs_changed.emit(bombs)
@@ -1705,8 +1742,13 @@ static func is_cross_system(kind: int) -> bool:
 ## Sprungkosten zu einem Ziel: über die Systemgrenze fest (enemy_jump_cost), sonst nach Entfernung.
 func jump_cost_to(kind: int, to: Vector2) -> float:
 	if is_cross_system(kind) and Config.enemy_system_enabled:
-		return Config.enemy_jump_cost
+		return enemy_jump_cost_now()
 	return jump_cost(to)
+
+
+## [Vorgabe 0.15.0] Sprung über die Systemgrenze mit Motor-Effizienz (Shop).
+func enemy_jump_cost_now() -> float:
+	return snappedf(Config.enemy_jump_cost * jump_factor(), 0.1)
 
 
 func effective_jump_cost_to(kind: int, to: Vector2) -> float:
@@ -1760,7 +1802,7 @@ func _update_player_map_pos() -> void:
 func jump_cost(to: Vector2) -> float:
 	var d := player_map_pos.distance_to(to)
 	var t := clampf(d / Config.jump_cost_distance_ref, 0.0, 1.0)
-	return snappedf(lerpf(Config.jump_cost_min, Config.jump_cost_max, t), 0.1)
+	return snappedf(lerpf(Config.jump_cost_min, Config.jump_cost_max, t) * jump_factor(), 0.1)
 
 
 ## Tatsächlicher Energieabzug (ohne Softlock, falls jump_can_kill = false).
@@ -1862,3 +1904,151 @@ func debug_land_squadron_on(p: PlanetData) -> SquadronData:
 	sq.map_pos = p.map_pos()
 	_arrive(sq)
 	return sq
+
+
+# =============================================================================================
+#  [Vorgabe 0.15.0] Shop: Credits und Upgrades (pro Partie)
+# =============================================================================================
+## Verdiente Credits insgesamt: 10 % der Punkte (die Punkte bleiben unverändert).
+func credits_earned() -> int:
+	return int(floor(score * Config.shop_credits_per_point + 0.0001))
+
+
+## Verfügbare Credits.
+func credits() -> int:
+	return maxi(credits_earned() - credits_spent, 0)
+
+
+## Schussfolge des Bordlasers (s): mit Shop nach gekaufter Stufe, sonst der feste Wert.
+func laser_interval() -> float:
+	if not Config.shop_enabled:
+		return Config.laser_fire_interval
+	var arr: Array = Config.shop_laser_intervals
+	return float(arr[clampi(int(upgrades.laser), 0, arr.size() - 1)])
+
+
+## Faktor auf den Energieabzug je Sprung (Motor-Effizienz).
+func jump_factor() -> float:
+	if not Config.shop_enabled:
+		return 1.0
+	var arr: Array = Config.shop_motor_factors
+	return float(arr[clampi(int(upgrades.motor), 0, arr.size() - 1)])
+
+
+## Bombenplätze an Bord (Laderaum).
+func bombs_capacity() -> int:
+	if not Config.shop_enabled:
+		return Config.bombs_max
+	var arr: Array = Config.shop_cargo_extra
+	return Config.bombs_max + int(arr[clampi(int(upgrades.cargo), 0, arr.size() - 1)])
+
+
+## Bomben an den Stationen auffüllen? (mit Shop nicht mehr – nur gegen Credits im Shop)
+func station_refills_bombs() -> bool:
+	return Config.enemy_system_enabled and not Config.shop_enabled
+
+
+func shop_station() -> StationData:
+	for st in stations:
+		if st.shop:
+			return st
+	return null
+
+
+func is_player_at_shop() -> bool:
+	return player_loc == Loc.STATION and player_loc_id >= 0 and player_loc_id < stations.size() and stations[player_loc_id].shop
+
+
+func _shop_item(id: String) -> Dictionary:
+	for it in SHOP_ITEMS:
+		if it.id == id:
+			return it
+	return {}
+
+
+## Preis eines Angebots in Credits (bombs_fill: so viele Bomben, wie hineinpassen und bezahlbar sind).
+func shop_price(id: String) -> int:
+	var it := _shop_item(id)
+	if it.is_empty():
+		return 0
+	match String(it.line):
+		"laser":
+			return int(Config.shop_laser_prices[int(it.tier) - 1])
+		"motor":
+			return int(Config.shop_motor_prices[int(it.tier) - 1])
+		"cargo":
+			return int(Config.shop_cargo_prices[int(it.tier) - 1])
+		"reload":
+			return Config.shop_reload_price
+		"bomb":
+			if id == "bombs_fill":
+				return shop_fill_count() * Config.shop_bomb_price
+			return Config.shop_bomb_price
+	return 0
+
+
+## Bomben, die „Auffüllen“ jetzt kaufen würde (Platz und Credits).
+func shop_fill_count() -> int:
+	var room := maxi(bombs_capacity() - bombs, 0)
+	return mini(room, credits() / maxi(Config.shop_bomb_price, 1))
+
+
+## Zustand eines Angebots: "owned" (gekauft), "locked" (niedrigere Stufe fehlt), "full" (kein Bombenplatz frei),
+## "poor" (zu wenig Credits), "buy" (kaufbar).
+func shop_state(id: String) -> String:
+	var it := _shop_item(id)
+	if it.is_empty():
+		return "locked"
+	var line := String(it.line)
+	if line == "bomb":
+		if bombs >= bombs_capacity():
+			return "full"
+		if credits() < Config.shop_bomb_price:
+			return "poor"
+		return "buy"
+	var have := int(upgrades.get(line, 0))
+	var tier := int(it.tier)
+	if have >= tier:
+		return "owned"
+	if have < tier - 1:
+		return "locked"
+	if credits() < shop_price(id):
+		return "poor"
+	return "buy"
+
+
+## Kaufen; true bei Erfolg.
+func shop_buy(id: String) -> bool:
+	if shop_state(id) != "buy":
+		return false
+	var it := _shop_item(id)
+	var line := String(it.line)
+	if line == "bomb":
+		var n := 1 if id == "bomb" else shop_fill_count()
+		if n <= 0:
+			return false
+		credits_spent += n * Config.shop_bomb_price
+		bombs = mini(bombs + n, bombs_capacity())
+		stats.bombs_bought = int(stats.get("bombs_bought", 0)) + n
+	else:
+		credits_spent += shop_price(id)
+		upgrades[line] = int(it.tier)
+		var ut: Dictionary = stats.get("upgrade_times", {})
+		ut[id] = sim_time
+		stats.upgrade_times = ut
+		if line == "reload":
+			_reload_t = 0.0
+	changed.emit()
+	return true
+
+
+## Energie-Reload: alle shop_reload_interval Sekunden Strategiezeit shop_reload_amount % (nicht über das Maximum).
+func _update_reload(dt: float) -> void:
+	if not Config.shop_enabled or int(upgrades.reload) <= 0 or game_over:
+		return
+	_reload_t += dt
+	var iv := maxf(Config.shop_reload_interval, 0.5)
+	while _reload_t >= iv:
+		_reload_t -= iv
+		if energy < Config.energy_max:
+			change_energy(minf(Config.shop_reload_amount, Config.energy_max - energy))

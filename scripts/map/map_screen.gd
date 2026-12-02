@@ -13,6 +13,7 @@ extends Control
 ##  Q/Tab: die anderen Systeme ansehen (nur Beobachtung).
 ## =============================================================================================
 
+const SHOP_COL := Color(1.0, 0.78, 0.35)   ## [0.15.0] Shop-Station auf der Karte
 const PANEL_W := 470.0
 const TOP_H := 96.0
 
@@ -633,7 +634,7 @@ func _draw_front() -> void:
 		_text(f, gp + Vector2(-110, 70 * map_scale / 0.9), "FEINDSYSTEM", _f_disp, 16, Color(0.85, 0.6, 1.0, 0.85), HORIZONTAL_ALIGNMENT_CENTER, 220)
 		var gsub := "abgeschaltet"
 		if Config.enemy_system_enabled:
-			gsub = "%s · Sprung %d %%" % [GameState.ENEMY_STAR_NAME, int(Config.enemy_jump_cost)]
+			gsub = "%s · Sprung %d %%" % [GameState.ENEMY_STAR_NAME, int(round(GameState.enemy_jump_cost_now()))]
 		_text(f, gp + Vector2(-110, 70 * map_scale / 0.9 + 22), gsub, _f_body, 18, Color(UITheme.TEXT_DIM, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 220)
 		if GameState.second_active:
 			var gp2 := to_screen(GameState.JUMP_POINT_2)
@@ -646,7 +647,7 @@ func _draw_front() -> void:
 			var lx := minf(gp2.x, vp.x - PANEL_W - 24.0 - 140.0)
 			var ly := gp2.y - 66.0 * map_scale / 0.9
 			_text(f, Vector2(lx - 130, ly - 26), "2. FEINDSYSTEM", _f_disp, 16, Color(enemy_accent(2), 0.9), HORIZONTAL_ALIGNMENT_CENTER, 260)
-			_text(f, Vector2(lx - 130, ly - 4), "%s · Sprung %d %%" % [GameState.ENEMY2_STAR_NAME, int(Config.enemy_jump_cost)], _f_body, 18, Color(UITheme.TEXT_DIM, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 260)
+			_text(f, Vector2(lx - 130, ly - 4), "%s · Sprung %d %%" % [GameState.ENEMY2_STAR_NAME, int(round(GameState.enemy_jump_cost_now()))], _f_body, 18, Color(UITheme.TEXT_DIM, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 260)
 	# Startanimation neuer Schwadrone (Feindsystem)
 	if enemy_view:
 		for fx in _launch_fx:
@@ -776,8 +777,15 @@ func _draw_station_icon(f: Control, s: StationData) -> void:
 	var attacked := s.attacker != -1
 	var blink := attacked and fmod(_t, 0.6) < 0.3   # [ORIGINAL] angegriffene Station blinkt
 	var col := Color(0.55, 1.0, 0.8) if not attacked else (UITheme.RED if blink else Color(1.0, 0.75, 0.3))
+	if s.shop and not attacked:
+		col = SHOP_COL   # [0.15.0] Shop-Station in Bernstein
 	var r := 9.0 * map_scale / 0.9
-	f.draw_arc(sp, r, 0, TAU, 28, col, 2.5, true)
+	if s.shop:
+		# [0.15.0] Shop-Station: Raute statt Kreis
+		var dia := PackedVector2Array([sp + Vector2(0, -r * 1.2), sp + Vector2(r * 1.2, 0), sp + Vector2(0, r * 1.2), sp + Vector2(-r * 1.2, 0), sp + Vector2(0, -r * 1.2)])
+		f.draw_polyline(dia, col, 2.5, true)
+	else:
+		f.draw_arc(sp, r, 0, TAU, 28, col, 2.5, true)
 	f.draw_arc(sp, r + 4.0, _t, _t + 1.2, 12, Color(col, 0.6), 1.5, true)
 	f.draw_arc(sp, r + 4.0, _t + PI, _t + PI + 1.2, 12, Color(col, 0.6), 1.5, true)
 	f.draw_line(sp - Vector2(r * 0.55, 0), sp + Vector2(r * 0.55, 0), col, 2.0)
@@ -786,6 +794,8 @@ func _draw_station_icon(f: Control, s: StationData) -> void:
 		f.draw_arc(sp, r + 10.0 + fmod(_t * 20.0, 14.0), 0, TAU, 32, Color(UITheme.RED, 0.7 * (1.0 - fmod(_t * 20.0, 14.0) / 14.0)), 2.0, true)
 	var short_name := s.name.to_upper().replace("STATION ", "ST. ")
 	_text(f, sp + Vector2(r + 8, -4), short_name, _f_disp, 12, Color(col, 0.9))
+	if s.shop and not attacked:
+		_text(f, sp + Vector2(r + 8, 14), "SHOP", _f_disp, 12, Color(col, 0.75))
 	if attacked:
 		# [0.14.2] besetzte Station: statt der Integrität „BESETZT“
 		_text(f, sp + Vector2(r + 8, 16), "BESETZT" if s.occupied else "%d %%" % int(s.integrity), _f_mono, 16, Color(UITheme.RED, 0.9))
@@ -844,7 +854,9 @@ func _draw_top(vp: Vector2) -> void:
 		stats.append(["STÄDTE", "%d / %d" % [GameState.total_alive_cities(), GameState.total_cities()]])
 		stats.append(["SCHWADRONE", _squadron_count_text()])
 	if Config.enemy_system_enabled:
-		stats.append(["BOMBEN", "%d / %d" % [GameState.bombs, Config.bombs_max]])
+		stats.append(["BOMBEN", "%d / %d" % [GameState.bombs, GameState.bombs_capacity()]])
+	if Config.shop_enabled:
+		stats.append(["CREDITS", I18n.num(GameState.credits())])   # [Vorgabe 0.15.0]
 	var sx := x + 300.0
 	var step := minf(175.0, (vp.x - sx - 20.0) / maxf(stats.size(), 1))
 	for s in stats:
@@ -915,14 +927,17 @@ func _draw_panel(vp: Vector2) -> void:
 			var s: StationData = GameState.stations[sel_id]
 			_text(f, Vector2(x, y), s.name.to_upper(), _f_title, 30, Color(1, 1, 1))
 			y += 32
-			_text(f, Vector2(x, y), "RAUMSTATION · Reparatur & Energie", _f_bold, 22, Color(0.55, 1.0, 0.8, 0.9))
+			if s.shop:
+				_text(f, Vector2(x, y), "SHOP-STATION · Upgrades & Bomben", _f_bold, 22, Color(SHOP_COL, 0.95))
+			else:
+				_text(f, Vector2(x, y), "RAUMSTATION · Reparatur & Energie", _f_bold, 22, Color(0.55, 1.0, 0.8, 0.9))
 			y += 46
 			if s.attacker != -1 and s.occupied:
 				# [Vorgabe 0.14.2] besetzt, aber nicht zerstörbar: befreien durch Vernichten der Fighter
 				var sq5 := GameState.squadron_by_id(s.attacker)
 				_text(f, Vector2(x, y), "BESETZT!", _f_disp, 24, UITheme.RED if fmod(_t, 0.6) < 0.4 else Color(1, 0.7, 0.4))
 				y += 32
-				_text(f, Vector2(x, y), "Kein Tanken, keine Bomben, keine Reparatur", _f_body, 22, UITheme.TEXT)
+				_text(f, Vector2(x, y), "Kein Einkauf möglich" if s.shop else ("Kein Tanken, keine Reparatur" if Config.shop_enabled else "Kein Tanken, keine Bomben, keine Reparatur"), _f_body, 22, UITheme.TEXT)
 				y += 28
 				if sq5:
 					_text(f, Vector2(x, y), ("%d Fighter hält die Station" if sq5.fighters == 1 else "%d Fighter halten die Station") % sq5.fighters, _f_body, 22, UITheme.TEXT)
@@ -946,11 +961,23 @@ func _draw_panel(vp: Vector2) -> void:
 			else:
 				_text(f, Vector2(x, y), "Betriebsbereit", _f_bold, 22, UITheme.GREEN)
 				y += 30
-				_text(f, Vector2(x, y), "Andocken: Energie auf 100 %", _f_body, 22, UITheme.TEXT)
-				y += 28
-				_text(f, Vector2(x, y), "(%d %% pro Sekunde)" % int(Config.refuel_rate), _f_body, 20, UITheme.TEXT_DIM)
-				y += 28
-			if GameState.damage != "":
+				if s.shop:
+					_text(f, Vector2(x, y), "Andocken: Shop öffnen", _f_body, 22, UITheme.TEXT)
+					y += 28
+					_text(f, Vector2(x, y), "Kein Tanken, keine Reparatur", _f_body, 20, UITheme.TEXT_DIM)
+					y += 28
+					_text(f, Vector2(x, y), "Credits", _f_body, 22, UITheme.TEXT_DIM)
+					_text(f, Vector2(x, y), I18n.num(GameState.credits()), _f_mono, 24, SHOP_COL, HORIZONTAL_ALIGNMENT_RIGHT, w)
+					y += 32
+				else:
+					_text(f, Vector2(x, y), "Andocken: Energie auf 100 %", _f_body, 22, UITheme.TEXT)
+					y += 28
+					_text(f, Vector2(x, y), "(%d %% pro Sekunde)" % int(Config.refuel_rate), _f_body, 20, UITheme.TEXT_DIM)
+					y += 28
+					if Config.shop_enabled:
+						_text(f, Vector2(x, y), "Bomben gibt es nur im Shop.", _f_body, 20, UITheme.TEXT_DIM)
+						y += 28
+			if GameState.damage != "" and not s.shop:
 				_text(f, Vector2(x, y), "Repariert beim Andocken: %s" % GameState.damage_name().capitalize(), _f_body, 21, UITheme.AMBER)
 				y += 28
 			if _is_current(GameState.Loc.STATION, s.id):
@@ -1036,7 +1063,7 @@ func _draw_panel(vp: Vector2) -> void:
 				else:
 					_text(f, Vector2(x, y), "Ankunft: Sprungpunkt frei (kein Empfangskomitee mehr)", _f_body, 20, UITheme.GREEN)
 				y += 26
-				_text(f, Vector2(x, y), "Sprung dauert %d× so lange · Rückweg ebenfalls %d %%" % [int(Config.enemy_jump_duration_factor), int(Config.enemy_jump_cost)], _f_body, 19, UITheme.TEXT_DIM)
+				_text(f, Vector2(x, y), "Sprung dauert %d× so lange · Rückweg ebenfalls %d %%" % [int(Config.enemy_jump_duration_factor), int(round(GameState.enemy_jump_cost_now()))], _f_body, 19, UITheme.TEXT_DIM)
 				y += 26
 				if GameState.second_active:
 					_text(f, Vector2(x, y), "Zwischen den Feindsystemen nur über %s" % GameState.STAR_NAME, _f_body, 19, UITheme.TEXT_DIM)
@@ -1061,7 +1088,7 @@ func _draw_panel(vp: Vector2) -> void:
 			if attacked > 0:
 				_text(f, Vector2(x, y), "%d Planet(en) werden angegriffen!" % attacked, _f_bold, 22, UITheme.RED if fmod(_t, 0.6) < 0.4 else Color(1, 0.7, 0.4))
 				y += 30
-			_text(f, Vector2(x, y), "Bomben und Reparatur nur an Stationen,", _f_body, 19, UITheme.TEXT_DIM)
+			_text(f, Vector2(x, y), "Reparatur an Stationen, Bomben im Shop," if Config.shop_enabled else "Bomben und Reparatur nur an Stationen,", _f_body, 19, UITheme.TEXT_DIM)
 			y += 24
 			_text(f, Vector2(x, y), "Energie auch am Stern.", _f_body, 19, UITheme.TEXT_DIM)
 			y += 26
@@ -1118,7 +1145,7 @@ func _draw_panel(vp: Vector2) -> void:
 			_text(f, Vector2(x, y), ("%d Fighter" % ep.defenders) if ep.defenders > 0 else "ausgeschaltet", _f_mono, 24, UITheme.FIGHTER_COLOR if ep.defenders > 0 else UITheme.GREEN, HORIZONTAL_ALIGNMENT_RIGHT, w)
 			y += 32
 			_text(f, Vector2(x, y), "Bomben an Bord", _f_body, 22, UITheme.TEXT_DIM)
-			_text(f, Vector2(x, y), "%d / %d" % [GameState.bombs, Config.bombs_max], _f_mono, 24, UITheme.AMBER if GameState.bombs > 0 else UITheme.RED, HORIZONTAL_ALIGNMENT_RIGHT, w)
+			_text(f, Vector2(x, y), "%d / %d" % [GameState.bombs, GameState.bombs_capacity()], _f_mono, 24, UITheme.AMBER if GameState.bombs > 0 else UITheme.RED, HORIZONTAL_ALIGNMENT_RIGHT, w)
 			y += 40
 			if ep.is_home:
 				if not Config.victory_all_enemy_cities:

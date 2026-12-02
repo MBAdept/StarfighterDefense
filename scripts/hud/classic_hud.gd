@@ -421,7 +421,7 @@ func _draw_weapon(o: Vector2, w: float, compact: bool) -> void:
 	var bw := w * (0.9 if compact else 0.6)
 	var bx := o.x if compact else o.x + (w - bw) * 0.5
 	if laser:
-		var heat := clampf(combat.laser_cd / Config.laser_fire_interval, 0.0, 1.0)
+		var heat := clampf(combat.laser_cd / GameState.laser_interval(), 0.0, 1.0)
 		for i in 12:
 			var r := Rect2(Vector2(bx + i * bw / 12.0, bar_y), Vector2(bw / 12.0 - 3.0, 12))
 			draw_rect(r, Color(col, 0.75 - 0.5 * heat * float(i % 2)))
@@ -442,10 +442,10 @@ func _draw_bomb_weapon(o: Vector2, w: float, compact: bool, flash: float, mode: 
 	var empty := GameState.bombs <= 0
 	_text(o + Vector2(0, 18), "WAFFE · " + mode, _f_disp, 16, Color(UITheme.CYAN, 0.7))
 	_text(o + Vector2(0, 52), "BOMBEN", _f_disp, 26, col.lerp(Color(1, 1, 1), flash))
-	_text(o + Vector2(0, 52), "%d / %d" % [GameState.bombs, Config.bombs_max], _f_mono, 26, UITheme.RED if empty else col, HORIZONTAL_ALIGNMENT_RIGHT, w * 0.9)
+	_text(o + Vector2(0, 52), "%d / %d" % [GameState.bombs, GameState.bombs_capacity()], _f_mono, 26, UITheme.RED if empty else col, HORIZONTAL_ALIGNMENT_RIGHT, w * 0.9)
 	var bar_y := o.y + (66.0 if compact else 72.0)
 	var bw := w * 0.9
-	var n := maxi(Config.bombs_max, 1)
+	var n := maxi(GameState.bombs_capacity(), 1)
 	var pw := bw / n
 	for i in n:
 		var r := Rect2(Vector2(o.x + i * pw, bar_y), Vector2(pw - 3.0, 12))
@@ -453,7 +453,7 @@ func _draw_bomb_weapon(o: Vector2, w: float, compact: bool, flash: float, mode: 
 			draw_rect(r, Color(col, 0.9))
 		else:
 			draw_rect(r, Color(col, 0.35), false, 1.0)
-	var st := "LEER – Nachladen an Station" if empty else ("BEREIT · Abwurf mit FEUER · Q: Laser" if combat.bomb_cd <= 0.0 else "LÄDT … · Q: Laser")
+	var st := ("LEER – Bomben im Shop" if Config.shop_enabled else "LEER – Nachladen an Station") if empty else ("BEREIT · Abwurf mit FEUER · Q: Laser" if combat.bomb_cd <= 0.0 else "LÄDT … · Q: Laser")
 	var jam := GameState.has_damage("bombs")
 	if jam:
 		st = "KLEMMT – Reparatur an Station"
@@ -524,8 +524,8 @@ func _draw_docking(vp: Vector2) -> void:
 	if bombs:
 		# [Vorgabe] Bomben werden nur an eigenen Stationen aufgefüllt
 		_text(o + Vector2(24, 136), "BOMBEN", _f_disp, 18, Color(UITheme.AMBER, 0.9))
-		_text(o + Vector2(w - 24 - 200, 138), "%d / %d" % [GameState.bombs, Config.bombs_max], _f_mono, 24, UITheme.AMBER, HORIZONTAL_ALIGNMENT_RIGHT, 200)
-		var bn := maxi(Config.bombs_max, 1)
+		_text(o + Vector2(w - 24 - 200, 138), "%d / %d" % [GameState.bombs, GameState.bombs_capacity()], _f_mono, 24, UITheme.AMBER, HORIZONTAL_ALIGNMENT_RIGHT, 200)
+		var bn := maxi(GameState.bombs_capacity(), 1)
 		var bpw := 300.0 / bn
 		for i in bn:
 			var r := Rect2(o + Vector2(140 + i * bpw, 122), Vector2(bpw - 3.0, 18))
@@ -541,6 +541,8 @@ func _draw_docking(vp: Vector2) -> void:
 			title = "TANKEN"
 		SpaceCombat.Phase.DOCKED:
 			title = "ABFLUGBEREIT"
+	if sc.station and sc.station.shop and sc.phase == SpaceCombat.Phase.DOCKED:
+		title = "SHOP · FEUER"   # [0.15.0] Shop-Station: kein Tanken
 	_text(o + Vector2(24, 40), title, _f_disp, 26, UITheme.CYAN)
 	_text(o + Vector2(w - 24 - 200, 44), "%d %%" % int(round(GameState.energy)), _f_mono, 40, UITheme.GREEN, HORIZONTAL_ALIGNMENT_RIGHT, 200)
 	var steps := int(Config.energy_max / Config.refuel_step)

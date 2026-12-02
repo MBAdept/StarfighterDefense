@@ -65,6 +65,17 @@ static func t(text: String) -> String:
 	return out
 
 
+## [0.15.0] Ganzzahl mit Tausenderpunkt (Deutsch: 12.345) bzw. Tausenderkomma (Englisch: 12,345).
+static func num(n: int) -> String:
+	var neg := n < 0
+	var s := str(absi(n))
+	var out := ""
+	while s.length() > 3:
+		out = ("," if _lang == "en" else ".") + s.right(3) + out
+		s = s.left(s.length() - 3)
+	return ("-" if neg else "") + s + out
+
+
 ## Dezimalzahl mit Komma (Deutsch) bzw. Punkt (Englisch).
 static func dec(x: float, digits := 1) -> String:
 	var s := ("%." + str(digits) + "f") % x

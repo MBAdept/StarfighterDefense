@@ -23,6 +23,7 @@ var ticker: EventTicker
 var transition: TransitionOverlay
 var pause_layer: CanvasLayer
 var pause_menu: PauseMenu = null
+var shop_menu: ShopMenu = null         ## [Vorgabe 0.15.0] Shop an der Shop-Station (Overlay wie die Karte)
 var debug_label: Label
 var _jumping := false
 var _jump_target_pos := Vector2.ZERO
@@ -183,6 +184,7 @@ func goto_game_over(out_time := 1.2) -> void:
 
 
 func _on_game_over(reason: String) -> void:
+	close_shop()
 	if reason == "abort":
 		if scene is CombatBase and not (scene as CombatBase).frozen:
 			(scene as CombatBase).set_frozen(true)   # kein weiterer Kampf während des Abblendens
@@ -212,6 +214,24 @@ func is_map_open() -> bool:
 	return map_screen != null
 
 
+## [Vorgabe 0.15.0] Shop öffnen (angedockt an der Shop-Station).
+func open_shop() -> void:
+	if shop_menu or is_map_open() or GameState.game_over:
+		return
+	shop_menu = ShopMenu.new()
+	map_layer.add_child(shop_menu)
+	shop_menu.closed.connect(func(): shop_menu = null)
+
+
+func close_shop() -> void:
+	if shop_menu:
+		shop_menu.close_shop()
+
+
+func is_shop_open() -> bool:
+	return shop_menu != null
+
+
 func can_open_map() -> bool:
 	if state in [State.TITLE, State.GAME_OVER, State.NONE] or _jumping or GameState.game_over:
 		return false
@@ -229,6 +249,8 @@ func open_map() -> void:
 		return
 	if not GameState.running and GameState.tutorial_done == false and state == State.ORBIT:
 		return
+	if shop_menu:
+		shop_menu.close_shop()   # Abflug aus dem Shop
 	if scene and scene.has_method("set_frozen"):
 		scene.set_frozen(true)
 	postfx_layer.visible = false
@@ -311,6 +333,7 @@ func _loc_map_pos(kind: int, id: int) -> Vector2:
 
 
 func _enter_location(kind: int, id: int) -> void:
+	close_shop()
 	match kind:
 		GameState.Loc.PLANET:
 			GameState.set_player_location(GameState.Loc.PLANET, id)
@@ -553,6 +576,18 @@ func _run_test_scenario() -> void:
 		"station":
 			GameState.start_campaign()
 			_enter_location(GameState.Loc.STATION, 0)
+		"shop":
+			# [0.15.0] Shop-Station (ab Normal): --credits=N (Startguthaben über Punkte), --upgrades=laser1,motor1 …
+			GameState.start_campaign()
+			GameState.score += int(_test.get("credits", "0")) * 10
+			for u in str(_test.get("upgrades", "")).split(",", false):
+				GameState.score += GameState.shop_price(u) * 10
+				GameState.shop_buy(u)
+			var gs := GameState.shop_station()
+			if gs:
+				_enter_location(GameState.Loc.STATION, gs.id)
+			else:
+				_enter_location(GameState.Loc.STATION, 0)
 		"station_attack":
 			GameState.start_campaign()
 			var sq2: SquadronData = GameState.squadrons[0]

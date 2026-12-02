@@ -517,7 +517,7 @@ func _draw_weapon_tape(c: Vector2) -> void:
 	match combat.weapon:
 		CombatBase.Weapon.LASER:
 			# 12 Segmente, ungerade flackern beim Dauerfeuer (Hitze)
-			var heat := clampf(combat.laser_cd / Config.laser_fire_interval, 0.0, 1.0)
+			var heat := clampf(combat.laser_cd / GameState.laser_interval(), 0.0, 1.0)
 			var col := UITheme.CYAN.lerp(Color(1, 1, 1), flash)
 			for i in 12:
 				var y := lerpf(bot, top, (i + 0.5) / 12.0)
@@ -534,7 +534,7 @@ func _draw_weapon_tape(c: Vector2) -> void:
 			var label := "BEREIT" if ch >= 1.0 else "%.1f s" % ((1.0 - ch) * Config.ion_cooldown)
 			_gtext(Vector2(x + 26, yc + 7), label, _f_mono, 19, col2)
 		CombatBase.Weapon.BOMB:
-			var n := maxi(Config.bombs_max, 1)
+			var n := maxi(GameState.bombs_capacity(), 1)
 			var empty := GameState.bombs <= 0
 			for i in n:
 				var y := lerpf(bot, top, (i + 0.5) / n)
@@ -543,7 +543,7 @@ func _draw_weapon_tape(c: Vector2) -> void:
 					_ci.draw_rect(r, Color(UITheme.AMBER, 0.75))
 				_gbox(r, Color(UITheme.AMBER, 0.85 if i < GameState.bombs else 0.35), 1.2)
 			var yb := lerpf(bot, top, clampf((GameState.bombs - 0.5) / n, 0.0, 1.0))
-			_gtext(Vector2(x + 26, yb + 7), "%d / %d" % [GameState.bombs, Config.bombs_max], _f_mono, 19, UITheme.RED if empty else UITheme.AMBER)
+			_gtext(Vector2(x + 26, yb + 7), "%d / %d" % [GameState.bombs, GameState.bombs_capacity()], _f_mono, 19, UITheme.RED if empty else UITheme.AMBER)
 			if GameState.has_damage("bombs"):
 				_gtext(Vector2(x + 26, yb + 31), "KLEMMT", _f_mono, 17, UITheme.RED.lightened(0.2))
 
@@ -568,9 +568,9 @@ func _draw_weapon_block(c: Vector2) -> void:
 			sub = ("BEREIT" if ch >= 1.0 else "LÄDT  %.1f s" % ((1.0 - ch) * Config.ion_cooldown)) + " · gegen Zerstörer/Flaggschiff"
 		CombatBase.Weapon.BOMB:
 			var empty := GameState.bombs <= 0
-			name = "BOMBEN  %d / %d" % [GameState.bombs, Config.bombs_max]
+			name = "BOMBEN  %d / %d" % [GameState.bombs, GameState.bombs_capacity()]
 			col = UITheme.RED if empty else UITheme.AMBER
-			sub = "LEER – Nachladen an Station" if empty else ("BEREIT · Abwurf mit FEUER · Q: Laser" if combat.bomb_cd <= 0.0 else "LÄDT … · Q: Laser")
+			sub = ("LEER – Bomben im Shop" if Config.shop_enabled else "LEER – Nachladen an Station") if empty else ("BEREIT · Abwurf mit FEUER · Q: Laser" if combat.bomb_cd <= 0.0 else "LÄDT … · Q: Laser")
 			if GameState.has_damage("bombs"):
 				col = UITheme.RED
 				sub = "KLEMMT – Reparatur an einer Station · Q: Laser"

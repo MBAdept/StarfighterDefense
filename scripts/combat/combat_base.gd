@@ -341,7 +341,7 @@ func _update_weapons(delta: float) -> void:
 				hud.show_message("BOMBENSCHACHT KLEMMT", "Reparatur nur beim Andocken an einer Station", 2.2, UITheme.RED, true)
 			elif GameState.bombs <= 0:
 				Audio.sfx("bomb_empty" if Audio.has_sound("bomb_empty") else "ui_error", -4.0, 1.0, 0.0, "UI")
-				hud.show_message("KEINE BOMBEN MEHR", "Nachladen nur beim Andocken an eigenen Stationen", 2.2, UITheme.AMBER, true)
+				hud.show_message("KEINE BOMBEN MEHR", ("Bomben gibt es nur im Shop (Station Gamma)" if Config.shop_enabled else "Nachladen nur beim Andocken an eigenen Stationen"), 2.2, UITheme.AMBER, true)
 			elif bomb_cd > 0.0:
 				Audio.ui("ui_error", -10.0)
 			else:
@@ -350,7 +350,7 @@ func _update_weapons(delta: float) -> void:
 		return
 	if weapon == Weapon.LASER:
 		if Input.is_action_pressed("fire") and laser_cd <= 0.0:
-			laser_cd = Config.laser_fire_interval
+			laser_cd = GameState.laser_interval()
 			var conv := aim_target.distance_to_player() if aim_target else 80.0
 			shots.fire_laser(camera.global_position, -camera.global_transform.basis.z, clampf(conv, 20.0, 250.0))
 			Audio.sfx("laser", 0.0, 1.0, 0.05, "SFX", 3)
@@ -392,7 +392,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif GameState.bombs > 0:
 				hud.show_message("BOMBEN SCHARF", "%d an Bord · Aufschlagmarke auf eine Stadt, dann FEUER" % GameState.bombs, 1.6, UITheme.AMBER, true)
 			else:
-				hud.show_message("KEINE BOMBEN MEHR", "Nachladen nur beim Andocken an eigenen Stationen", 1.8, UITheme.AMBER, true)
+				hud.show_message("KEINE BOMBEN MEHR", ("Bomben gibt es nur im Shop (Station Gamma)" if Config.shop_enabled else "Nachladen nur beim Andocken an eigenen Stationen"), 1.8, UITheme.AMBER, true)
 		return
 	if event.is_action_pressed("switch_weapon"):
 		if Config.auto_weapon_switch:

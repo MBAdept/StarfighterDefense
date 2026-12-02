@@ -21,7 +21,8 @@ You need a graphics card with Vulkan, DirectX 12 or OpenGL 3.3. Godot automatica
 
 Defend the Helion system. Enemy squadrons come from the enemy system **Vorrhal** (galaxy at the top left of the map). They slowly fly toward planets or space stations, land and bomb cities.
 You **win** as soon as **all cities in the enemy system** have been bombed. Depending on the difficulty level, that is 36–44 cities on 5 planets (Advanced: over 80), and it takes several attacks.
-On **Hard** and **Expert**, a **second enemy system**, **Ixmora** (galaxy at the bottom right), attacks in the course of the game. Then you only win once all cities there have been bombed as well.
+From **Normal** upward, a **second enemy system**, **Ixmora** (galaxy at the bottom right), attacks in the course of the game (Hard and Expert since 0.14.0, Normal since 0.15.0 only after Vorrhal has been completely destroyed). Then you only win once all cities there have been bombed as well.
+From **Normal** upward there is also a **shop** (since 0.15.0): with credits earned from your points you buy upgrades and bombs, see "Shop".
 You **lose** if your energy drops to 0 or all your own cities are destroyed.
 Every game ends with a **debriefing**: on victory, on game over and when you quit early. There are also local high score lists, one per difficulty level.
 
@@ -29,9 +30,10 @@ Every game ends with a **debriefing**: on victory, on game over and when you qui
 2. **System map (Space)**: Select a target (planet, station, squadron) and jump. A jump costs energy, the farther, the more (2.5–12%). Planets and stations stand still (since 0.14.5, as in the original). Their positions are randomized at the start of each game.
 3. **Space combat**: First the fighters (laser), then the destroyers one after another (ion cannon). They sit just outside your field of view, so look to the left or right. If the squadron has a flagship, it only appears after the last destroyer (since 0.14.5).
 4. **Planet combat**: The destroyers hover over cities and bomb them. The city being bombed blinks on the scanner. Once all destroyers are destroyed, the planet is saved.
-5. **Space station**: Dock, refuel (10%/s in 5% steps), **reload bombs** and **repair system damage**. If the station is under attack, destroy the fighters first. Stations **can be occupied, but not destroyed** (since 0.14.2): If the integrity of a station under attack drops to 0%, it is **occupied**. The fighters stay there, and refueling, bombs and repairs are no longer available there. If you destroy the fighters, the station is liberated and fully operational again.
-6. **Star** (Helion, Vorrhal or Ixmora, center of the map): Refill your energy almost instantly, but get away again quickly. See "Stars and system damage".
-7. **Enemy system**: See the next section.
+5. **Space station**: Dock, refuel (10%/s in 5% steps), **reload bombs** (not from Normal upward: bombs are then only sold at the shop) and **repair system damage**. If the station is under attack, destroy the fighters first. Stations **can be occupied, but not destroyed** (since 0.14.2): If the integrity of a station under attack drops to 0%, it is **occupied**. The fighters stay there, and refueling, bombs and repairs are no longer available there. If you destroy the fighters, the station is liberated and fully operational again.
+6. **Shop station Gamma** (from Normal upward, since 0.15.0): docking opens the shop. See "Shop".
+7. **Star** (Helion, Vorrhal or Ixmora, center of the map): Refill your energy almost instantly, but get away again quickly. See "Stars and system damage".
+8. **Enemy system**: See the next section.
 
 ## The enemy system (tactical part)
 
@@ -53,7 +55,7 @@ Every game ends with a **debriefing**: on victory, on game over and when you qui
   - When the marker turns green, a city is inside the hit circle: FIRE.
   - **1 hit destroys a city** and earns **5000 points**. A missed bomb is lost.
   - "BOMB EN ROUTE" means a bomb is already falling on this city.
-  - You only get bombs when docking at **your own stations** (like energy). So you have to jump back.
+  - You only get bombs when docking at **your own stations** (like energy). So you have to jump back. From Normal upward (since 0.15.0), bombs are only sold at the **shop** for credits, and you start without bombs.
 
 Tips:
 - **Destroyers**: blue = 2 hits, green = 3, red = 4. Each hit removes one shield layer. Only the visible shield bubble can be hit.
@@ -62,9 +64,10 @@ Tips:
 - **Dodging**: If you steer hard at the moment of impact (on planets: fly fast), you halve the enemy's chance to hit. Lasers can also shoot down incoming projectiles.
 - **Tactics**: Smaller squadrons fly slower. Slowing down a damaged squadron can be smarter than wiping it out completely. If only one destroyer is left (without fighters), the squadron continues at **one-third speed** (since 0.14.5, before that: it stopped at times).
 
-## The second enemy system Ixmora (Hard and Expert, since 0.14.0)
+## The second enemy system Ixmora (from Normal upward; Hard and Expert since 0.14.0, Normal since 0.15.0)
 
 - **When it attacks**:
+  - **Normal** (since 0.15.0): only once Vorrhal has been **completely destroyed**, including its home world. On Normal, Ixmora is smaller and tamer: 6–8 cities on each outer planet (home world 12), 1 flak tower per planet, **no city defense**, squadrons at normal speed.
   - **Hard**: as soon as Vorrhal **can no longer build squadrons**, i.e. once all cities on Vorrhal's outer planets are destroyed.
   - **Expert**: additionally, the first time that **at most one enemy squadron** is under way in the Helion system **for 60 seconds** (0.14.0: no squadron at all). Whichever happens first applies. Once Helion is that clear, the map counts down the time until the attack.
 - **Announcement**: Radio message "ALERT: A second enemy system is attacking", a short alarm and a banner in the cockpit. If the map is open or you are in the middle of a hyperspace jump, the banner and alarm come as soon as you are back in the cockpit. If your comms are damaged, the message may be garbled or missing. The map still shows the new jump point.
@@ -78,18 +81,41 @@ Tips:
 - **Q/Tab on the map** cycles through Helion, Vorrhal and Ixmora (view only). You can only jump within your own system.
 - The debriefing shows when Ixmora attacked and how many of its cities were bombed.
 
+## Shop (from Normal upward, since 0.15.0)
+
+- **Credits**: For every 1000 points you get 100 credits. The points themselves stay unchanged and count for the high score list. Credits and upgrades only apply to the current game. The map shows your balance at the top right.
+- **Shop station Gamma**: a third station in Helion, shown on the map as an amber diamond labeled "SHOP". You can **only shop** there, no refueling and no repairs. Like Alpha and Beta it can be attacked and occupied. The shop is then closed until you liberate it.
+- **Shopping**: Docking opens the shop. Click a card with the mouse, or select it with the arrow keys or D-pad and buy with Enter or A. Esc or B closes the shop (FIRE opens it again); "DEPART · MAP" or Space opens the system map. On Normal, Advanced and Hard, **time stands still** while the shop is open. On **Expert it keeps running**, and the station can be attacked while you shop.
+- **Start without bombs** and with a slow laser: 0.35 s between two shots instead of 0.13 s. Stations Alpha and Beta no longer load bombs.
+
+| Item | Effect | Credits |
+|---|---|---|
+| Laser rate I | Fire interval 0.35 → 0.22 s | 1,000 |
+| Laser rate II (after I) | Fire interval 0.22 → 0.13 s | 2,500 |
+| Engine efficiency I | Jumps cost 25% less energy, including into the enemy system and back | 2,000 |
+| Engine efficiency II (after I) | Jumps cost 40% less energy | 4,000 |
+| Cargo hold I | +2 bomb slots (12) | 5,000 |
+| Cargo hold II (after I) | +3 more bomb slots (15) | 10,000 |
+| Energy reload | +1% energy every 10 s, anywhere (strategy time, not above 100%) | 30,000 |
+| Bomb | one bomb | 100 |
+| Fill up bombs | as many bombs as slots and credits allow | 100 per bomb |
+
+- Higher levels are locked until the previous level has been bought. A bomb hit on an enemy city brings 5000 points, i.e. 500 credits.
+- Child's Play and Beginner have no shop: the laser always fires every 0.13 s, and bombs are loaded at the stations as before.
+- Game values: `shop_enabled`, `shop_credits_per_point`, `shop_laser_intervals`, `shop_laser_prices`, `shop_motor_factors`, `shop_motor_prices`, `shop_cargo_extra`, `shop_cargo_prices`, `shop_reload_price`, `shop_reload_interval`, `shop_reload_amount`, `shop_bomb_price`, `shop_start_bombs`, `shop_pauses_time`.
+
 ## Difficulty levels (since 0.13.0)
 
 You choose the level under **Options → Difficulty**. The title screen shows the selected level. The levels differ mainly in the amount of work until victory, and therefore in how long a game lasts. Each level has its **own high score list**. Use ◀ ▶ or Left/Right to switch between the lists.
 
 | Level | Squadrons at start | Cities per enemy planet | Special features |
 |---|---|---|---|
-| Child's Play | 2 | 6–8, home world 12 | less enemy damage (75%), squadrons slower and less frequent (up to 0.12.0 "Easy") |
-| Beginner | 2 | 6–8, home world 12 | like "Normal" up to 0.12.0; fighter waves without numbers (since 0.14.5) |
-| Normal | 3 | 6–8, home world 12 | less combat info (since 0.14.4, see below), no wave announcements, 1 flak tower per enemy planet (since 0.14.5) |
-| Advanced | 4 | 15–17, home world 20 | cities spread farther across the surface: radius of the operations area 45% larger; less combat info; 1 flak tower per enemy planet |
-| Hard (since 0.14.0) | 4 | Vorrhal 15–17, home world 20; Ixmora 8–10, home world 12 | like Advanced, squadrons 10% faster in Helion, much faster in the enemy systems (Vorrhal ×1.5, Ixmora ×1.8), fighter waves of up to 4, 2 flak towers per enemy planet, city defense in Ixmora. When Vorrhal can no longer build squadrons, Ixmora attacks |
-| Expert (since 0.14.0) | 4 | like Hard | like Hard, enemy systems even faster (Vorrhal ×1.8, Ixmora ×2.5), fighter waves of up to 5, 3 flak towers per enemy planet; Ixmora already attacks the first time that at most one squadron is under way in Helion for 60 s |
+| Child's Play | 2 | 6–8, home world 12 | less enemy damage (75%), squadrons slower and less frequent (up to 0.12.0 "Easy"); no shop |
+| Beginner | 2 | 6–8, home world 12 | like "Normal" up to 0.12.0; fighter waves without numbers (since 0.14.5); no shop |
+| Normal | 3 | Vorrhal 6–8, home world 12; Ixmora 6–8, home world 12 | less combat info (since 0.14.4, see below), no wave announcements, 1 flak tower per enemy planet (since 0.14.5); shop (since 0.15.0); Ixmora only attacks once Vorrhal has been completely destroyed (since 0.15.0) |
+| Advanced | 4 | 15–17, home world 20 | cities spread farther across the surface: radius of the operations area 45% larger; less combat info; 1 flak tower per enemy planet; shop |
+| Hard (since 0.14.0) | 4 | Vorrhal 15–17, home world 20; Ixmora 8–10, home world 12 | like Advanced, squadrons 10% faster in Helion, much faster in the enemy systems (Vorrhal ×1.5, Ixmora ×1.8), fighter waves of up to 4, 2 flak towers per enemy planet, city defense in Ixmora. When Vorrhal can no longer build squadrons, Ixmora attacks; shop |
+| Expert (since 0.14.0) | 4 | like Hard | like Hard, enemy systems even faster (Vorrhal ×1.8, Ixmora ×2.5), fighter waves of up to 5, 3 flak towers per enemy planet; Ixmora already attacks the first time that at most one squadron is under way in Helion for 60 s; shop, time keeps running while you shop |
 
 - On **all levels**, up to **6 squadrons** from Vorrhal can be under way in the Helion system at the same time (up to 0.12.0: 4). On Hard/Expert, the ones from Ixmora come on top of that, without an upper limit (since 0.14.5).
 - **Wave announcements** (since 0.14.5): On Child's Play, "WAVE n / m" as before; on Beginner only "FIGHTERS INCOMING" with the number; from Normal upward no announcement at all (the warning signal stays). Switch: `fighter_wave_info`.
@@ -97,7 +123,7 @@ You choose the level under **Options → Difficulty**. The title screen shows th
 - The production brake depends on the **share** of destroyed cities on the outer enemy planets. With 28 outer cities, it works as before (+15% interval per city); with more cities, each single one has a correspondingly weaker effect, with fewer a stronger one.
 - The level applies to the whole game and can only be changed in the main menu. During a game it is locked in the options, because the points count toward the high score list of the level the game started with.
 - The former level "Difficult" (130% enemy damage) has been dropped. If you had it saved, you now play "Normal".
-- On **Hard** and **Expert**, you only win once the cities of **both** enemy systems have been bombed, around 120 in total.
+- On **Normal**, **Hard** and **Expert**, you only win once the cities of **both** enemy systems have been bombed: 66–80 in total on Normal, around 120 on Hard and Expert.
 - The previous high score list (one for all) is now under **Beginner**, which was the previous default "Normal".
 - A `balance.cfg` takes precedence over the levels if it sets a value **different from the default**. If it sets e.g. `initial_squadrons=5`, that applies on every level. An unchanged copy of `balance_template.cfg`, on the other hand, does not switch off the levels.
 
@@ -217,6 +243,7 @@ Test scenarios via the command line (`StarfighterDefense -- --test=…`):
 | `star` | At the star, `--system=1` for Vorrhal, `--system=2` for Ixmora, `--energy=N` starting energy |
 | `highscores` | High score tables per difficulty level |
 | `options` | Options from the main menu, `--scroll=PX` scrolls down (e.g. to the difficulty) |
+| `shop` | Docked at the shop station (from Normal upward, e.g. `--difficulty=2`); `--credits=N` starting balance, `--upgrades=laser1,motor1,…` already bought |
 
 Language for tests: `--lang=de` or `--lang=en` (0.14.8, not saved). `--i18n_dump` prints all texts that are still German in the English version when the game quits (`I18N_MISSING …`).
 
@@ -275,6 +302,15 @@ At startup, the game writes a template with all values to `balance_template.cfg`
 `highscores.json` and `settings.cfg` are stored there too.
 
 Some options can also be toggled directly in the game (Options): language (since 0.14.8: Automatic, Deutsch, English; "Automatic" picks German on a German system, otherwise English), automatic weapon selection, 9/12 fighters in orbit, the rule "a squadron with only one destroyer flies at one-third speed" (up to 0.14.4: "stops at times"), scanner orientation, edge arrows, retro filter and the cockpit view. The difficulty can only be changed in the main menu.
+
+## Changes in version 0.15.0 – Let's go shopping
+
+- **Shop from Normal upward**: For every 1000 points you get 100 credits; the points stay. You shop at the new **shop station Gamma** in Helion (shopping only, can be occupied like the other stations): laser rate I/II, engine efficiency I/II, cargo hold I/II, energy reload and bombs. Higher levels only after the lower one. The shop has hand-drawn icons and works with mouse, keyboard and gamepad. On Normal to Hard, time stands still while you shop; on Expert it keeps running. Details: section "Shop".
+- **From Normal upward without bombs and with a slow laser (0.35 s)**: Bombs are only sold at the shop; the stations no longer load any. The shop improves the laser to 0.22 s and 0.13 s.
+- **Child's Play and Beginner** stay without a shop: laser 0.13 s, bombs at the stations.
+- **Ixmora on Normal**: Once Vorrhal has been completely destroyed, the second enemy system attacks on Normal too, toned down (6–8 cities per planet, home world 12, 1 flak tower, no city defense, normal speed). You only win after both systems.
+- **Debriefing**: shows credits earned and spent, the number of upgrades and the bombs bought.
+- **Test driver** (`--autoplay`): shops (bombs first, then laser, engine, cargo hold, the reload last) and never goes to the shop station to refuel. New test scenario `--test=shop`.
 
 ## Changes in version 0.14.9 – Gameplay as in 0.14.7, English version stays
 
@@ -467,6 +503,7 @@ Some options can also be toggled directly in the game (Options): language (since
 ## Status / open points
 
 - **Military rank and victory bonus** will follow after your tests. `bonus_victory` in `config.gd` is planned for this, currently 0.
+- **Measurement 0.15.0** ("human" test driver attacking the enemy systems, 9 games, two of them in English; it buys bombs first, then laser, engine and cargo hold): Child's Play and Beginner (no shop) won after 11 and 10 minutes without losing a city, as before. Normal won twice after 28 and 29 minutes (2 and 12 of 74–79 cities lost); Ixmora attacked after 15 and 19 minutes (Normal used to end after about 12 minutes). Advanced won after 29 minutes (4 of 76 lost). Hard won once after 56 minutes (55 of 79 lost) and lost once after 58 minutes (all cities, with 114 of 123 enemy cities bombed). Expert won twice, narrowly, after 59 and 52 minutes (72 of 79 and 62 of 75 lost). The laser was fully upgraded after 6–11 minutes, engine and cargo hold after 21–31 minutes; the test driver never bought the energy reload (30,000 credits) because it kept spending its credits on bombs. Bombs: 96–100% hits. No crash, no script errors.
 - **Check 0.14.9** (gameplay as in 0.14.7, "human" test driver attacking the enemy systems, 4 games, two of them in English): All won. Normal after 12 minutes (8 of 75 cities lost), Hard after 35 minutes (42 of 72), Expert after 40 and 38 minutes (31 of 78 and 47 of 67). This is in the range of the 0.14.7 measurement. Bombs: 99–100% hits. No crash, no script errors. In the English games not a single text was left in German.
 - **Measurement 0.14.8** ("human" test driver attacking the enemy systems, as in 0.14.7; 7 games): Normal won after 12 minutes without losing a city, Advanced after 23 minutes (14 of 76 cities lost), so the same as before. Hard won after 50 and 47 minutes, but with 71 of 74 and 59 of 76 cities lost (0.14.7: 31 and 60). Expert won twice after 52 and 44 minutes (61 of 74 and 74 of 79 lost) and lost once: after 47 minutes the last own city fell, with 100 of 123 enemy cities bombed. The laser overload mainly affects attacks on enemy planets, where you usually arrive with less than 70% energy. The first own city fell after 6–12 minutes. Bombs: 98–100% hits. No crash, no script errors. The lost Expert game ran in English and showed not a single text left in German.
 - **Measurement 0.14.7** (Hard and Expert, 2 games each, test driver without hunting flak towers and without intercepting in the enemy systems): All won, Hard after 46–48 minutes (31 and 60 cities lost), Expert after 44–45 minutes (44 and 64 lost). The first own city fell after 12–15 minutes on Hard and after about 10 minutes on Expert. Because of the faster transit, the squadrons arrive in Helion earlier and in greater numbers. Bombs: 97–99% hits. No crash.

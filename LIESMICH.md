@@ -21,7 +21,8 @@ Benötigt wird eine Grafikkarte mit Vulkan, DirectX 12 oder OpenGL 3.3. Godot f�
 
 Verteidige das Helion-System. Feindliche Schwadrone kommen aus dem Feindsystem **Vorrhal** (Galaxie oben links auf der Karte). Sie fliegen langsam auf Planeten oder Raumstationen zu, landen und bombardieren Städte.
 **Gewonnen** hast du, sobald **alle Städte im Feindsystem** zerbombt sind. Je nach Schwierigkeitsstufe sind das 36–44 Städte auf 5 Planeten (Fortgeschritten: über 80) und braucht mehrere Angriffe.
-Auf **Hart** und **Experte** greift im Lauf der Partie ein **zweites Feindsystem** an, **Ixmora** (Galaxie unten rechts). Gewonnen ist dann erst, wenn auch dort alle Städte zerbombt sind.
+Ab **Normal** greift im Lauf der Partie ein **zweites Feindsystem** an, **Ixmora** (Galaxie unten rechts; Hart und Experte ab 0.14.0, Normal ab 0.15.0 erst nach der vollständigen Zerstörung Vorrhals). Gewonnen ist dann erst, wenn auch dort alle Städte zerbombt sind.
+Ab **Normal** gibt es außerdem einen **Shop** (ab 0.15.0): Mit Credits aus deinen Punkten kaufst du Upgrades und Bomben, siehe „Shop“.
 **Verloren** hast du, wenn deine Energie auf 0 fällt oder alle eigenen Städte zerstört sind.
 Am Ende steht immer eine **Auswertung**: bei Sieg, Game Over und vorzeitigem Abbruch. Dazu gibt es lokale Highscore-Listen, eine je Schwierigkeitsstufe.
 
@@ -29,9 +30,10 @@ Am Ende steht immer eine **Auswertung**: bei Sieg, Game Over und vorzeitigem Abb
 2. **Systemkarte (Leertaste)**: Ziel wählen (Planet, Station, Schwadron) und springen. Ein Sprung kostet Energie, je weiter, desto mehr (2,5–12 %). Planeten und Stationen stehen still (ab 0.14.5, wie im Original). Ihre Lage wird zu Beginn jeder Partie ausgewürfelt.
 3. **Weltraumkampf**: Erst die Fighter (Bordlaser), danach die Zerstörer nacheinander (Ionen-Kanone). Sie stehen knapp außerhalb des Sichtfelds, also links oder rechts suchen. Hat das Schwadron ein Flaggschiff, taucht es erst nach dem letzten Zerstörer auf (ab 0.14.5).
 4. **Planetenkampf**: Die Zerstörer schweben über Städten und bombardieren sie. Im Scanner blinkt die bombardierte Stadt. Sind alle Zerstörer vernichtet, ist der Planet gerettet.
-5. **Raumstation**: Andocken, auftanken (10 %/s in 5-%-Schritten), **Bomben nachladen** und **Systemschäden reparieren**. Wird die Station angegriffen, erst die Fighter vernichten. Stationen sind **besetzbar, aber nicht zerstörbar** (ab 0.14.2): Fällt die Integrität einer angegriffenen Station auf 0 %, ist sie **besetzt**. Die Fighter bleiben dort, Tanken, Bomben und Reparatur gibt es dort nicht mehr. Vernichtest du die Fighter, ist die Station befreit und wieder voll einsatzbereit.
-6. **Stern** (Helion, Vorrhal bzw. Ixmora, Kartenmitte): Energie fast sofort auffüllen, aber schnell wieder weg. Siehe „Sterne und Systemschäden“.
-7. **Feindsystem**: Siehe nächster Abschnitt.
+5. **Raumstation**: Andocken, auftanken (10 %/s in 5-%-Schritten), **Bomben nachladen** (ab Normal nicht mehr: Bomben gibt es dann nur im Shop) und **Systemschäden reparieren**. Wird die Station angegriffen, erst die Fighter vernichten. Stationen sind **besetzbar, aber nicht zerstörbar** (ab 0.14.2): Fällt die Integrität einer angegriffenen Station auf 0 %, ist sie **besetzt**. Die Fighter bleiben dort, Tanken, Bomben und Reparatur gibt es dort nicht mehr. Vernichtest du die Fighter, ist die Station befreit und wieder voll einsatzbereit.
+6. **Shop-Station Gamma** (ab Normal, ab 0.15.0): Andocken öffnet den Shop. Siehe „Shop“.
+7. **Stern** (Helion, Vorrhal bzw. Ixmora, Kartenmitte): Energie fast sofort auffüllen, aber schnell wieder weg. Siehe „Sterne und Systemschäden“.
+8. **Feindsystem**: Siehe nächster Abschnitt.
 
 ## Das Feindsystem (taktischer Teil)
 
@@ -53,7 +55,7 @@ Am Ende steht immer eine **Auswertung**: bei Sieg, Game Over und vorzeitigem Abb
   - Wird die Marke grün, liegt eine Stadt im Trefferkreis: FEUER.
   - **1 Treffer zerstört eine Stadt** und bringt **5000 Punkte**. Ein Fehlwurf ist verloren.
   - „BOMBE UNTERWEGS“ heißt, auf diese Stadt fällt schon eine Bombe.
-  - Bomben gibt es nur beim Andocken an **eigenen Stationen** (wie Energie). Du musst also zurückspringen.
+  - Bomben gibt es nur beim Andocken an **eigenen Stationen** (wie Energie). Du musst also zurückspringen. Ab Normal (ab 0.15.0) gibt es Bomben nur noch im **Shop** gegen Credits, und du startest ohne Bomben.
 
 Tipps:
 - **Zerstörer**: blau = 2 Treffer, grün = 3, rot = 4. Jeder Treffer nimmt eine Schildschicht weg. Getroffen wird nur die sichtbare Schildblase.
@@ -62,9 +64,10 @@ Tipps:
 - **Ausweichen**: Wer im Moment des Einschlags kräftig lenkt (auf Planeten: schnell fliegt), halbiert die Trefferchance des Gegners. Laser können anfliegende Geschosse auch abschießen.
 - **Taktik**: Kleinere Schwadrone fliegen langsamer. Ein angeschlagenes Schwadron zu verlangsamen kann klüger sein, als es ganz auszulöschen. Bleibt nur ein Zerstörer übrig (ohne Fighter), fliegt das Schwadron im **Dritteltempo** weiter (ab 0.14.5, bisher: zeitweise Halt).
 
-## Das zweite Feindsystem Ixmora (Hart und Experte, ab 0.14.0)
+## Das zweite Feindsystem Ixmora (ab Normal; Hart und Experte ab 0.14.0, Normal ab 0.15.0)
 
 - **Wann es angreift**:
+  - **Normal** (ab 0.15.0): erst, wenn Vorrhal **vollständig zerstört** ist, auch die Heimatwelt. Ixmora ist auf Normal kleiner und zahmer: je 6–8 Städte auf den äußeren Planeten (Heimatwelt 12), 1 Flak je Planet, **keine Stadtabwehr**, Schwadrone im normalen Tempo.
   - **Hart**: sobald Vorrhal **keine Schwadrone mehr bauen** kann, also alle Städte auf den äußeren Planeten Vorrhals zerstört sind.
   - **Experte**: zusätzlich schon dann, wenn im Helion-System **erstmals 60 Sekunden lang höchstens ein feindliches Schwadron** unterwegs ist (0.14.0: ohne jedes Schwadron). Was zuerst eintritt, gilt. Ist Helion so weit frei, zählt die Karte die Zeit bis zum Angriff herunter.
 - **Ankündigung**: Funkmeldung „ALARM: Ein zweites Feindsystem greift an“, kurzer Alarm und ein Banner im Cockpit. Bei offener Karte oder mitten im Hyperraumsprung kommen Banner und Alarm, sobald du wieder im Cockpit bist. Bei gestörter Kommunikation kann die Meldung verstümmelt sein oder fehlen. Die Karte zeigt den neuen Sprungpunkt trotzdem.
@@ -78,18 +81,41 @@ Tipps:
 - **Q/Tab auf der Karte** blättert durch Helion, Vorrhal und Ixmora (nur Ansicht). Springen kannst du nur im eigenen System.
 - Die Auswertung zeigt, wann Ixmora angriff und wie viele seiner Städte zerbombt wurden.
 
+## Shop (ab Normal, ab 0.15.0)
+
+- **Credits**: Für je 1000 Punkte gibt es 100 Credits. Die Punkte selbst bleiben unverändert und zählen für die Highscore-Liste. Credits und Upgrades gelten nur für die laufende Partie. Die Karte zeigt dein Guthaben oben rechts.
+- **Shop-Station Gamma**: eine dritte Station in Helion, auf der Karte eine bernsteinfarbene Raute mit „SHOP“. Dort kann man **nur einkaufen**, nicht tanken und nicht reparieren. Sie kann wie Alpha und Beta angegriffen und besetzt werden. Dann ist der Shop zu, bis du sie befreist.
+- **Einkaufen**: Andocken öffnet den Shop. Karten mit der Maus anklicken oder mit Pfeilen bzw. Steuerkreuz wählen und mit Enter bzw. A kaufen. Esc bzw. B schließt den Shop (FEUER öffnet ihn wieder), „ABFLUG · KARTE“ oder die Leertaste öffnet die Systemkarte. Auf Normal, Fortgeschritten und Hart **steht die Zeit still**, solange der Shop offen ist. Auf **Experte läuft sie weiter**, und die Station kann während des Einkaufs angegriffen werden.
+- **Start ohne Bomben** und mit langsamem Laser: 0,35 s zwischen zwei Schüssen statt 0,13 s. Die Stationen Alpha und Beta laden keine Bomben mehr.
+
+| Angebot | Wirkung | Credits |
+|---|---|---|
+| Laser-Takt I | Schussfolge 0,35 → 0,22 s | 1.000 |
+| Laser-Takt II (nach I) | Schussfolge 0,22 → 0,13 s | 2.500 |
+| Motor-Effizienz I | Sprünge kosten 25 % weniger Energie, auch ins Feindsystem und zurück | 2.000 |
+| Motor-Effizienz II (nach I) | Sprünge kosten 40 % weniger Energie | 4.000 |
+| Laderaum I | +2 Bombenplätze (12) | 5.000 |
+| Laderaum II (nach I) | +3 weitere Bombenplätze (15) | 10.000 |
+| Energie-Reload | +1 % Energie alle 10 s, überall (Strategiezeit, nicht über 100 %) | 30.000 |
+| Bombe | eine Bombe | 100 |
+| Bomben auffüllen | so viele Bomben, wie Platz und Credits reichen | 100 je Bombe |
+
+- Höhere Stufen sind gesperrt, bis die Stufe davor gekauft ist. Ein Bombentreffer auf eine Feindstadt bringt 5000 Punkte, also 500 Credits.
+- Kinderspiel und Anfänger haben keinen Shop: Laser immer 0,13 s, Bomben wie bisher an den Stationen.
+- Spielwerte: `shop_enabled`, `shop_credits_per_point`, `shop_laser_intervals`, `shop_laser_prices`, `shop_motor_factors`, `shop_motor_prices`, `shop_cargo_extra`, `shop_cargo_prices`, `shop_reload_price`, `shop_reload_interval`, `shop_reload_amount`, `shop_bomb_price`, `shop_start_bombs`, `shop_pauses_time`.
+
 ## Schwierigkeitsstufen (ab 0.13.0)
 
 Die Stufe wählst du unter **Optionen → Schwierigkeit**. Das Titelbild zeigt die gewählte Stufe an. Die Stufen unterscheiden sich vor allem in der Menge an Arbeit bis zum Sieg und damit in der Spieldauer. Jede Stufe hat eine **eigene Highscore-Liste**. Mit ◀ ▶ bzw. Links/Rechts wechselst du zwischen den Listen.
 
 | Stufe | Schwadrone zu Beginn | Städte je Feindplanet | Besonderheit |
 |---|---|---|---|
-| Kinderspiel | 2 | 6–8, Heimatwelt 12 | weniger Gegnerschaden (75 %), Schwadrone langsamer und seltener (bis 0.12.0 „Leicht“) |
-| Anfänger | 2 | 6–8, Heimatwelt 12 | wie bis 0.12.0 „Normal“; Fighter-Wellen ohne Nummer (ab 0.14.5) |
-| Normal | 3 | 6–8, Heimatwelt 12 | weniger Kampfinfos (ab 0.14.4, siehe unten), keine Wellenansage, 1 Flak je Feindplanet (ab 0.14.5) |
-| Fortgeschritten | 4 | 15–17, Heimatwelt 20 | Städte weiter über die Oberfläche verteilt: Radius des Einsatzgebiets 45 % größer; weniger Kampfinfos; 1 Flak je Feindplanet |
-| Hart (ab 0.14.0) | 4 | Vorrhal 15–17, Heimatwelt 20; Ixmora 8–10, Heimatwelt 12 | wie Fortgeschritten, Schwadrone in Helion 10 % schneller, in den Feindsystemen deutlich schneller (Vorrhal ×1,5, Ixmora ×1,8), Fighter-Wellen bis 4, 2 Flaks je Feindplanet, Stadtabwehr in Ixmora. Kann Vorrhal keine Schwadrone mehr bauen, greift Ixmora an |
-| Experte (ab 0.14.0) | 4 | wie Hart | wie Hart, Feindsysteme noch schneller (Vorrhal ×1,8, Ixmora ×2,5), Fighter-Wellen bis 5, 3 Flaks je Feindplanet; Ixmora greift schon an, sobald in Helion erstmals 60 s lang höchstens ein Schwadron unterwegs ist |
+| Kinderspiel | 2 | 6–8, Heimatwelt 12 | weniger Gegnerschaden (75 %), Schwadrone langsamer und seltener (bis 0.12.0 „Leicht“); kein Shop |
+| Anfänger | 2 | 6–8, Heimatwelt 12 | wie bis 0.12.0 „Normal“; Fighter-Wellen ohne Nummer (ab 0.14.5); kein Shop |
+| Normal | 3 | Vorrhal 6–8, Heimatwelt 12; Ixmora 6–8, Heimatwelt 12 | weniger Kampfinfos (ab 0.14.4, siehe unten), keine Wellenansage, 1 Flak je Feindplanet (ab 0.14.5); Shop (ab 0.15.0); Ixmora greift erst an, wenn Vorrhal vollständig zerstört ist (ab 0.15.0) |
+| Fortgeschritten | 4 | 15–17, Heimatwelt 20 | Städte weiter über die Oberfläche verteilt: Radius des Einsatzgebiets 45 % größer; weniger Kampfinfos; 1 Flak je Feindplanet; Shop |
+| Hart (ab 0.14.0) | 4 | Vorrhal 15–17, Heimatwelt 20; Ixmora 8–10, Heimatwelt 12 | wie Fortgeschritten, Schwadrone in Helion 10 % schneller, in den Feindsystemen deutlich schneller (Vorrhal ×1,5, Ixmora ×1,8), Fighter-Wellen bis 4, 2 Flaks je Feindplanet, Stadtabwehr in Ixmora. Kann Vorrhal keine Schwadrone mehr bauen, greift Ixmora an; Shop |
+| Experte (ab 0.14.0) | 4 | wie Hart | wie Hart, Feindsysteme noch schneller (Vorrhal ×1,8, Ixmora ×2,5), Fighter-Wellen bis 5, 3 Flaks je Feindplanet; Ixmora greift schon an, sobald in Helion erstmals 60 s lang höchstens ein Schwadron unterwegs ist; Shop, beim Einkaufen läuft die Zeit weiter |
 
 - In **allen Stufen** sind bis zu **6 Schwadrone** aus Vorrhal gleichzeitig im Helion-System unterwegs (bis 0.12.0: 4). Dazu kommen auf Hart/Experte die aus Ixmora, ohne Obergrenze (ab 0.14.5).
 - **Wellenansagen** (ab 0.14.5): Auf Kinderspiel wie bisher „WELLE n / m“, auf Anfänger nur „FIGHTER IM ANFLUG“ mit der Anzahl, ab Normal gar keine Ansage mehr (das Warnsignal bleibt). Schalter: `fighter_wave_info`.
@@ -97,7 +123,7 @@ Die Stufe wählst du unter **Optionen → Schwierigkeit**. Das Titelbild zeigt d
 - Die Nachschub-Bremse richtet sich nach dem **Anteil** zerstörter Städte auf den äußeren Feindplaneten. Bei 28 äußeren Städten wirkt sie wie bisher (+15 % Abstand je Stadt), bei mehr Städten wirkt jede einzelne entsprechend schwächer, bei weniger stärker.
 - Die Stufe gilt für die ganze Partie und lässt sich nur im Hauptmenü ändern. Im Spiel ist sie in den Optionen gesperrt, denn die Punkte zählen für die Highscore-Liste der Stufe, mit der die Partie begann.
 - Die bisherige Stufe „Schwer“ (130 % Gegnerschaden) entfällt. Wer sie gespeichert hatte, spielt jetzt „Normal“.
-- Auf **Hart** und **Experte** gilt der Sieg erst, wenn die Städte **beider** Feindsysteme zerbombt sind, zusammen rund 120.
+- Auf **Normal**, **Hart** und **Experte** gilt der Sieg erst, wenn die Städte **beider** Feindsysteme zerbombt sind, auf Normal zusammen 66–80, auf Hart und Experte rund 120.
 - Die bisherige Highscore-Liste (eine für alle) steht jetzt unter **Anfänger**, das war der bisherige Standard „Normal“.
 - Eine `balance.cfg` geht den Stufen vor, wenn sie einen Wert **abweichend vom Standard** setzt. Setzt sie z. B. `initial_squadrons=5`, gilt das in jeder Stufe. Eine unveränderte Kopie der `balance_template.cfg` schaltet die Stufen dagegen nicht ab.
 
@@ -217,6 +243,7 @@ Testszenarien über die Kommandozeile (`StarfighterDefense -- --test=…`):
 | `star` | Am Stern, `--system=1` für Vorrhal, `--system=2` für Ixmora, `--energy=N` Startenergie |
 | `highscores` | Highscore-Tabellen je Schwierigkeitsstufe |
 | `options` | Optionen aus dem Hauptmenü, `--scroll=PX` scrollt nach unten (z. B. zur Schwierigkeit) |
+| `shop` | Angedockt an der Shop-Station (ab Normal, z. B. `--difficulty=2`); `--credits=N` Startguthaben, `--upgrades=laser1,motor1,…` schon gekauft |
 
 Sprache für Tests: `--lang=de` bzw. `--lang=en` (0.14.8, wird nicht gespeichert). `--i18n_dump` gibt beim Beenden alle Texte aus, die auf Englisch noch deutsch geblieben sind (`I18N_MISSING …`).
 
@@ -275,6 +302,15 @@ Eine Vorlage mit allen Werten schreibt das Spiel beim Start nach `balance_templa
 Dort liegen auch `highscores.json` und `settings.cfg`.
 
 Einige Optionen lassen sich auch direkt im Spiel umschalten (Optionen): Sprache (ab 0.14.8: Automatisch, Deutsch, English; „Automatisch“ nimmt Deutsch auf einem deutschen System, sonst Englisch), automatische Waffenwahl, 9/12 Fighter im Orbit, die Regel „Schwadron mit nur einem Zerstörer fliegt im Dritteltempo“ (bis 0.14.4: „bleibt zeitweise stehen“), Scanner-Ausrichtung, Randpfeile, Retro-Filter und die Cockpit-Ansicht. Die Schwierigkeit lässt sich nur im Hauptmenü ändern.
+
+## Änderungen in Version 0.15.0 – Let's go shopping
+
+- **Shop ab Normal**: Für je 1000 Punkte gibt es 100 Credits, die Punkte bleiben. Eingekauft wird an der neuen **Shop-Station Gamma** in Helion (nur Einkaufen, besetzbar wie die anderen Stationen): Laser-Takt I/II, Motor-Effizienz I/II, Laderaum I/II, Energie-Reload sowie Bomben. Höhere Stufen erst nach der niedrigeren. Der Shop hat selbst gezeichnete Icons und lässt sich mit Maus, Tastatur und Gamepad bedienen. Auf Normal bis Hart steht beim Einkaufen die Zeit still, auf Experte läuft sie weiter. Details: Abschnitt „Shop“.
+- **Ab Normal ohne Bomben und mit langsamem Laser (0,35 s)**: Bomben gibt es nur noch im Shop, die Stationen laden keine mehr. Der Laser wird über den Shop auf 0,22 s und 0,13 s verbessert.
+- **Kinderspiel und Anfänger** bleiben ohne Shop: Laser 0,13 s, Bomben an den Stationen.
+- **Ixmora auf Normal**: Ist Vorrhal vollständig zerstört, greift auch auf Normal das zweite Feindsystem an, abgeschwächt (6–8 Städte je Planet, Heimatwelt 12, 1 Flak, ohne Stadtabwehr, normales Tempo). Gewonnen ist erst nach beiden Systemen.
+- **Auswertung**: zeigt verdiente und ausgegebene Credits, die Zahl der Upgrades und die gekauften Bomben.
+- **Testfahrer** (`--autoplay`): kauft im Shop ein (zuerst Bomben, dann Laser, Motor, Laderaum, zuletzt den Reload) und fährt zum Tanken nicht zur Shop-Station. Neues Testszenario `--test=shop`.
 
 ## Änderungen in Version 0.14.9 – Spielverhalten wie 0.14.7, englische Fassung bleibt
 
@@ -467,6 +503,7 @@ Einige Optionen lassen sich auch direkt im Spiel umschalten (Optionen): Sprache 
 ## Stand / offene Punkte
 
 - **Militär-Rang und Siegbonus** folgen nach deinen Tests. Vorgesehen ist `bonus_victory` in `config.gd`, derzeit 0.
+- **Messung 0.15.0** (Testfahrer „Mensch“ mit Angriff auf die Feindsysteme, 9 Partien, zwei davon auf Englisch; er kauft zuerst Bomben, dann Laser, Motor und Laderaum): Kinderspiel und Anfänger (ohne Shop) gewonnen nach 11 bzw. 10 Minuten ohne Stadtverlust, wie bisher. Normal zweimal gewonnen nach 28 und 29 Minuten (2 bzw. 12 von 74–79 Städten verloren), Ixmora griff nach 15 bzw. 19 Minuten an (bisher endete Normal nach etwa 12 Minuten). Fortgeschritten gewonnen nach 29 Minuten (4 von 76 verloren). Hart einmal gewonnen nach 56 Minuten (55 von 79 verloren) und einmal nach 58 Minuten verloren (alle Städte, 114 von 123 Feindstädten zerbombt). Experte zweimal knapp gewonnen nach 59 und 52 Minuten (72 von 79 bzw. 62 von 75 verloren). Der Laser war nach 6–11 Minuten voll ausgebaut, Motor und Laderaum nach 21–31 Minuten; den Energie-Reload (30.000 Credits) kaufte der Testfahrer nie, weil er die Credits laufend für Bomben ausgab. Bomben: 96–100 % Treffer. Kein Absturz, keine Skriptfehler.
 - **Kontrolle 0.14.9** (Spielverhalten wie 0.14.7, Testfahrer „Mensch“ mit Angriff auf die Feindsysteme, 4 Partien, zwei davon auf Englisch): Alle gewonnen. Normal nach 12 Minuten (8 von 75 Städten verloren), Hart nach 35 Minuten (42 von 72), Experte nach 40 und 38 Minuten (31 von 78 bzw. 47 von 67). Das liegt im Bereich der Messung 0.14.7. Bomben: 99–100 % Treffer. Kein Absturz, keine Skriptfehler. In den englischen Partien blieb kein einziger Text deutsch.
 - **Messung 0.14.8** (Testfahrer „Mensch“ mit Angriff auf die Feindsysteme, wie bei 0.14.7; 7 Partien): Normal gewonnen nach 12 Minuten ohne Stadtverlust, Fortgeschritten nach 23 Minuten (14 von 76 Städten verloren), also wie bisher. Hart gewonnen nach 50 und 47 Minuten, aber mit 71 von 74 bzw. 59 von 76 verlorenen Städten (0.14.7: 31 bzw. 60). Experte zweimal gewonnen nach 52 und 44 Minuten (61 von 74 bzw. 74 von 79 verloren), einmal verloren: Nach 47 Minuten fiel die letzte eigene Stadt, 100 von 123 Feindstädten waren zerbombt. Die Laser-Überlastung trifft vor allem die Angriffe auf Feindplaneten, wo man meist mit weniger als 70 % Energie ankommt. Die erste eigene Stadt fiel nach 6–12 Minuten. Bomben: 98–100 % Treffer. Kein Absturz, keine Skriptfehler. Die verlorene Experte-Partie lief auf Englisch und zeigte keinen einzigen deutsch gebliebenen Text.
 - **Messung 0.14.7** (Hart und Experte, je 2 Partien, Testfahrer ohne Flak-Jagd und ohne Abfangen in den Feindsystemen): Alle gewonnen, Hart nach 46–48 Minuten (31 bzw. 60 Städte verloren), Experte nach 44–45 Minuten (44 bzw. 64 verloren). Die erste eigene Stadt fiel auf Hart nach 12–15, auf Experte nach etwa 10 Minuten. Durch den schnelleren Transit kommen die Schwadrone früher und zahlreicher in Helion an. Bomben: 97–99 % Treffer. Kein Absturz.

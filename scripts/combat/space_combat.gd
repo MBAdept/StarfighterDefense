@@ -13,6 +13,7 @@ extends CombatBase
 
 enum Mode { ORBIT, SQUADRON, STATION, EMPTY, RECEPTION, STAR }
 enum Phase { IDLE, FIGHTERS, DESTROYERS, DONE, DOCK_APPROACH, DOCK_CLAMP, REFUEL, DOCKED }
+var _shop_closed_at := 0   ## [0.15.0] Zeitpunkt (ms), zu dem der Shop zuletzt zu war bzw. geöffnet wurde
 
 var mode := Mode.EMPTY
 var phase := Phase.IDLE
@@ -132,7 +133,7 @@ func _ready() -> void:
 			_start_squadron_fight(true)
 		Mode.STATION:
 			location_name = station.name.to_upper()
-			location_sub = "Reparatur & Energie"
+			location_sub = _station_sub()
 			var att := GameState.squadron_by_id(station.attacker)
 			if att and att.fighters > 0:
 				squadron = att
@@ -146,7 +147,7 @@ func _ready() -> void:
 				hud.show_message("ZIEL VERFEHLT", arrival_note, 3.0, UITheme.AMBER)
 			if arrival_home:
 				location_sub = "Sprungpunkt · zurück im %s-System" % GameState.STAR_NAME
-				hud.show_message("%s-SYSTEM" % GameState.STAR_NAME.to_upper(), "Rücksprung abgeschlossen · Bomben gibt es beim Andocken an Stationen", 3.5, UITheme.CYAN)
+				hud.show_message("%s-SYSTEM" % GameState.STAR_NAME.to_upper(), ("Rücksprung abgeschlossen · Bomben gibt es im Shop (Station Gamma)" if Config.shop_enabled else "Rücksprung abgeschlossen · Bomben gibt es beim Andocken an Stationen"), 3.5, UITheme.CYAN)
 			hint_text = "LEERTASTE: Systemkarte"
 			phase = Phase.DONE
 		Mode.STAR:
@@ -519,6 +520,8 @@ func _process(delta: float) -> void:
 			_update_destroyer_phase(delta)
 		Phase.DOCK_APPROACH, Phase.DOCK_CLAMP, Phase.REFUEL:
 			_update_docking(delta)
+		Phase.DOCKED:
+			_update_docked_shop()
 	if _flagship_pending >= 0.0:
 		_flagship_pending -= delta
 		if _flagship_pending < 0.0:
@@ -832,6 +835,7 @@ func _start_station_defense() -> void:
 func _on_squadron_at_station(sq: SquadronData, st: StationData) -> void:
 	if mode != Mode.STATION or st != station:
 		return
+	Main.instance.close_shop()   # [0.15.0] Experte: Angriff während des Einkaufs (die Zeit läuft dort weiter)
 	squadron = sq
 	_done_handled = false
 	if phase in [Phase.DOCK_APPROACH, Phase.DOCK_CLAMP, Phase.REFUEL, Phase.DOCKED, Phase.DONE, Phase.IDLE]:
@@ -843,7 +847,7 @@ func _after_station_defense() -> void:
 	hud.show_message("STATION BEFREIT" if _station_was_occupied else "STATION VERTEIDIGT", "+%d Bonus · Andocken beginnt" % Config.bonus_station_defended, 3.0, UITheme.GREEN)
 	_station_was_occupied = false
 	# Ortszeile zurück auf den Normalzustand (bis 0.14.1 blieb „WIRD ANGEGRIFFEN!“ bis zum Tankende stehen)
-	location_sub = "Reparatur & Energie"
+	location_sub = _station_sub()
 	Audio.sfx("squadron_destroyed")
 	var tw := create_tween()
 	tw.tween_interval(2.6)
@@ -863,7 +867,7 @@ func _start_docking() -> void:
 	var base_yaw := yaw
 	dock_from = camera.global_position + dir_from_angles(base_yaw + deg_to_rad(64.0), 0.0) * 175.0
 	station_node.global_position = dock_from
-	hint_text = "LEERTASTE: Systemkarte (Abflug)"
+	hint_text = "FEUER: Shop  ·  LEERTASTE: Systemkarte (Abflug)" if station.shop else "LEERTASTE: Systemkarte (Abflug)"
 	Audio.sfx("dock_slide", 0.0)
 	Audio.play_music("docking_theme", 2.0)
 	hud.show_message("ANDOCKEN", "Andockvorgang an %s eingeleitet" % station.name, 2.2, UITheme.CYAN)
@@ -887,7 +891,12 @@ func _update_docking(delta: float) -> void:
 				Audio.sfx("dock_clamp", 0.0)
 				shake = 0.5
 		Phase.DOCK_CLAMP:
-			if dock_t > 0.9:
+			if dock_t > 0.9 and station.shop:
+				# [Vorgabe 0.15.0] Shop-Station: nur Einkaufen (kein Tanken, keine Reparatur)
+				phase = Phase.DOCKED
+				location_sub = "Angedockt · Shop"
+				_open_shop()
+			elif dock_t > 0.9:
 				phase = Phase.REFUEL
 				refuel_t = 0.0
 				bomb_t = 0.0
@@ -899,7 +908,7 @@ func _update_docking(delta: float) -> void:
 					_refuel_done()
 				else:
 					var what := "Energie wird aufgefüllt"
-					if GameState.bombs < Config.bombs_max:
+					if GameState.station_refills_bombs() and GameState.bombs < GameState.bombs_capacity():
 						what = "Energie und Bomben werden aufgefüllt" if GameState.energy < Config.energy_max - 0.01 else "Bomben werden geladen"
 					if _repaired != "":
 						hud.show_message("REPARATUR · TANKEN", "%s repariert · %s" % [GameState.damage_name(_repaired).capitalize(), what], 2.4, UITheme.GREEN)
@@ -918,7 +927,7 @@ func _update_docking(delta: float) -> void:
 				Audio.sfx("refuel_tick", 0.0, 0.9 + GameState.energy / Config.energy_max * 0.4)
 			# [Vorgabe] Bomben werden – wie Energie – nur an eigenen Stationen aufgefüllt
 			bomb_t += delta
-			while bomb_t >= Config.bomb_refill_time and GameState.bombs < Config.bombs_max:
+			while GameState.station_refills_bombs() and bomb_t >= Config.bomb_refill_time and GameState.bombs < GameState.bombs_capacity():
 				bomb_t -= Config.bomb_refill_time
 				GameState.refill_bomb()
 				Audio.sfx("refuel_tick", -3.0, 1.35)
@@ -927,19 +936,40 @@ func _update_docking(delta: float) -> void:
 
 
 func _refuel_complete() -> bool:
-	return GameState.energy >= Config.energy_max - 0.01 and (GameState.bombs >= Config.bombs_max or not Config.enemy_system_enabled)
+	return GameState.energy >= Config.energy_max - 0.01 and (GameState.bombs >= GameState.bombs_capacity() or not GameState.station_refills_bombs())
 
 
 func _refuel_done() -> void:
 	phase = Phase.DOCKED
 	Audio.sfx("refuel_complete", 0.0)
 	var sub := "Reparatur abgeschlossen · LEERTASTE: Systemkarte"
-	if Config.enemy_system_enabled:
+	if GameState.station_refills_bombs():
 		sub = "%d Bomben an Bord · LEERTASTE: Systemkarte" % GameState.bombs
 	if _repaired != "":
 		sub = "%s repariert · %s" % [GameState.damage_name(_repaired).capitalize(), sub]
 	hud.show_message("ENERGIE 100 %", sub, 4.0, UITheme.GREEN)
 	location_sub = "Angedockt"
+
+
+## [Vorgabe 0.15.0] Ortszeile einer Station.
+func _station_sub() -> String:
+	return "Shop · Upgrades & Bomben" if station and station.shop else "Reparatur & Energie"
+
+
+func _open_shop() -> void:
+	if frozen or dying or GameState.game_over:
+		return
+	Main.instance.open_shop()
+	_shop_closed_at = Time.get_ticks_msec()
+
+
+## Angedockt an der Shop-Station: FEUER öffnet den Shop wieder (nicht gleich nach dem Schließen – A/Enter des Kaufs).
+func _update_docked_shop() -> void:
+	if not station or not station.shop or frozen or Main.instance.is_shop_open():
+		_shop_closed_at = Time.get_ticks_msec()
+		return
+	if Time.get_ticks_msec() - _shop_closed_at > 350 and Input.is_action_just_pressed("fire"):
+		_open_shop()
 
 
 func is_docking() -> bool:
