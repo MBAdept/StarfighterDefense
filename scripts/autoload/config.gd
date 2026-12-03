@@ -62,10 +62,11 @@ const DIFFICULTY_LEVELS := [
 			"shop_enabled": true, "second_system_mode": 3, "second_city_count_min": 6, "second_city_count_max": 8,
 			"second_city_defense": false, "second_transit_speed_factor": 1.0}},
 	{"key": "fortgeschritten", "name": "Fortgeschritten",
-		"desc": "4 Schwadrone zu Beginn, 15–17 Städte je Feindplanet (Heimatwelt 20), weiter verteilt, 1 Flak je Feindplanet, Shop – Stärke des Gegners nur auf der Karte",
+		"desc": "4 Schwadrone zu Beginn, 15–17 Städte je Feindplanet (Heimatwelt 20), weiter verteilt, 1 Flak je Feindplanet, Shop – ist Vorrhal zerstört, greift ein zweites Feindsystem an; Stärke des Gegners nur auf der Karte",
 		"values": {"difficulty_scale": 1.0, "initial_squadrons": 4, "enemy_city_count_min": 15, "enemy_city_count_max": 17,
 			"enemy_home_city_count": 20, "enemy_planet_area_factor": 1.45, "combat_intel": false, "fighter_wave_info": 0,
-			"flak_count": 1, "shop_enabled": true}},
+			"flak_count": 1, "shop_enabled": true, "second_system_mode": 3, "second_city_defense": false,
+			"second_transit_speed_factor": 1.0}},
 	{"key": "hart", "name": "Hart",
 		"desc": "Wie Fortgeschritten, Schwadrone in Helion 10 % schneller, Fighter-Wellen bis 4, 2 Flaks je Feindplanet – kann Vorrhal keine Schwadrone mehr bauen, greift ein zweites Feindsystem an",
 		"values": {"difficulty_scale": 1.0, "initial_squadrons": 4, "enemy_city_count_min": 15, "enemy_city_count_max": 17,
@@ -432,7 +433,8 @@ var second_system_mode := 0             ## [Vorgabe] von der Stufe gesetzt: 0 = 
 										## keine Schwadrone mehr bauen kann (Hart); 2 = zusätzlich, sobald in Helion erstmals
 										## second_system_empty_time Sekunden lang höchstens second_system_empty_max feindliche Schwadrone
 										## sind (Experte; was zuerst eintritt); [Vorgabe 0.15.0] 3 = erst, wenn Vorrhal vollständig
-										## zerstört ist (Normal; abgeschwächt: 6–8 Städte, ohne Stadtabwehr, normales Tempo)
+										## zerstört ist (Normal: abgeschwächt mit 6–8 Städten; Fortgeschritten: 8–10 Städte; beide ohne
+										## Stadtabwehr, normales Tempo)
 var second_system_empty_time := 60.0    ## [Vorgabe] Experte: so lange (s, Strategiezeit, am Stück) …
 var second_system_empty_max := 1        ## [Vorgabe 0.14.1] … höchstens so viele feindliche Schwadrone in Helion (0.14.0: keins –
 										## griff in den Messungen nie; mit 30 s und höchstens einem griff er einmal schon nach 6 min)
