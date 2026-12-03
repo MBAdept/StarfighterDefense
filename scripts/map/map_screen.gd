@@ -860,7 +860,12 @@ func _draw_top(vp: Vector2) -> void:
 	var sx := x + 300.0
 	var step := minf(175.0, (vp.x - sx - 20.0) / maxf(stats.size(), 1))
 	for s in stats:
-		_text(f, Vector2(sx, 34), s[0], _f_disp, 14, Color(accent, 0.8))
+		# [0.15.0] bis zu 8 Werte (Credits): Überschrift notfalls kleiner, damit sie nie in die nächste läuft
+		var head := I18n.t(str(s[0]))
+		var hfs := 14
+		while hfs > 10 and _f_disp.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, hfs).x > step - 10.0:
+			hfs -= 1
+		_text(f, Vector2(sx, 34), head, _f_disp, hfs, Color(accent, 0.8))
 		_text(f, Vector2(sx, 68), s[1], _f_mono, 26, UITheme.TEXT)
 		sx += step
 
